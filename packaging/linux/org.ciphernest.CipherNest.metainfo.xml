@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.ciphernest.CipherNest</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>CipherNest</name>
+  <summary>Local-first, encrypted password manager</summary>
+  <description>
+    <p>
+      CipherNest keeps logins, secure notes, payment cards, identities, TOTP authenticator
+      codes, custom records, and encrypted file attachments inside a single encrypted vault
+      on your own device.
+    </p>
+    <p>
+      There is no account, no cloud sync, and no telemetry. Vault contents are protected at
+      rest with Argon2id and AES-256-GCM. Encrypted backups, automatic snapshots, a local
+      security audit, and an optional opt-in breach check are built in.
+    </p>
+  </description>
+  <launchable type="desktop-id">org.ciphernest.CipherNest.desktop</launchable>
+  <provides>
+    <binary>ciphernest</binary>
+  </provides>
+  <url type="homepage">https://github.com/ciphernest/ciphernest</url>
+  <developer_name>CipherNest contributors</developer_name>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.0" date="2026-12-26">
+      <description>
+        <p>First stable release: encrypted vault, generator, authenticator, Security Center,
+        encrypted backups and restore, CSV import/export, and optional breach check.</p>
+      </description>
+    </release>
+  </releases>
+</component>

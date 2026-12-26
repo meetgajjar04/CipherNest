@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 160">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#123A3F"/>
+      <stop offset="0.55" stop-color="#0B2229"/>
+      <stop offset="1" stop-color="#08141B"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#99F6E4"/>
+      <stop offset="0.5" stop-color="#2DD4BF"/>
+      <stop offset="1" stop-color="#0D9488"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(8 16)">
+    <rect x="0" y="0" width="128" height="128" rx="29" fill="url(#bg)"/>
+    <rect x="1.5" y="1.5" width="125" height="125" rx="27.5" fill="none"
+          stroke="#1F4A52" stroke-width="3"/>
+    <g transform="translate(14 14) scale(1.5625)">
+      <g fill="none" stroke="url(#mark)" stroke-width="3.4" stroke-linecap="round">
+        <path d="M32 7a25 25 0 1 1 -21.6 12.5"/>
+        <path d="M32 15a17 17 0 1 1 -13.5 7.3"/>
+        <path d="M32 23a9 9 0 1 1 -6.1 2.4"/>
+      </g>
+      <circle cx="32" cy="30.5" r="4.4" fill="url(#mark)"/>
+      <path d="M32 32.5V41" stroke="url(#mark)" stroke-width="4.2" stroke-linecap="round"/>
+    </g>
+  </g>
+  <text x="160" y="84" font-family="Segoe UI, Inter, Ubuntu, DejaVu Sans, sans-serif"
+        font-size="62" font-weight="700" letter-spacing="-1.5">
+    <tspan fill="#F1F5F9">Cipher</tspan><tspan fill="#2DD4BF">Nest</tspan>
+  </text>
+  <text x="163" y="122" font-family="Segoe UI, Inter, Ubuntu, DejaVu Sans, sans-serif"
+        font-size="21" font-weight="500" letter-spacing="3.2" fill="#7DD3CB">
+    LOCAL-FIRST PASSWORD MANAGER
+  </text>
+</svg>

@@ -1,0 +1,45 @@
+# Flatpak manifest for CipherNest (org.ciphernest.CipherNest).
+# Build on Linux with packaging/linux/build_flatpak.sh, which generates
+# python3-requirements.json using flatpak-pip-generator before calling flatpak-builder.
+app-id: org.ciphernest.CipherNest
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+command: ciphernest
+separate-locales: false
+finish-args:
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  - --env=QT_AUTO_SCREEN_SCALE_FACTOR=1
+modules:
+  - python3-requirements.json
+  - name: ciphernest
+    buildsystem: simple
+    build-commands:
+      - pip3 install --verbose --no-deps --no-build-isolation --prefix=${FLATPAK_DEST} .
+      - install -Dm644 packaging/linux/org.ciphernest.CipherNest.desktop
+        /app/share/applications/org.ciphernest.CipherNest.desktop
+      - install -Dm644 packaging/linux/org.ciphernest.CipherNest.metainfo.xml
+        /app/share/metainfo/org.ciphernest.CipherNest.metainfo.xml
+      - |
+        for size in 16 24 32 48 64 128 256 512; do
+          install -Dm644 "packaging/linux/icons/hicolor/${size}x${size}/apps/ciphernest.png" \
+            "/app/share/icons/hicolor/${size}x${size}/apps/org.ciphernest.CipherNest.png"
+        done
+    sources:
+      - type: dir
+        path: ../../../src
+        dest: src
+      - type: file
+        path: ../../../pyproject.toml
+      - type: file
+        path: ../../../README.md
+      - type: file
+        path: ../../../LICENSE
+      - type: dir
+        path: ../../../packaging/linux
+        dest: packaging/linux
+        skip:
+          - flatpak

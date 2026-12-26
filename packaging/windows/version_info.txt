@@ -1,0 +1,34 @@
+# UTF-8
+# PyInstaller version resource for CipherNest.exe. Keep in sync with pyproject.toml / APP_VERSION.
+VSVersionInfo(
+  ffi=FixedFileInfo(
+    filevers=(1, 0, 0, 0),
+    prodvers=(1, 0, 0, 0),
+    mask=0x3F,
+    flags=0x0,
+    OS=0x40004,
+    fileType=0x1,
+    subtype=0x0,
+    date=(0, 0),
+  ),
+  kids=[
+    StringFileInfo(
+      [
+        StringTable(
+          "040904B0",
+          [
+            StringStruct("CompanyName", "CipherNest contributors"),
+            StringStruct("FileDescription", "CipherNest - local-first password manager"),
+            StringStruct("FileVersion", "1.0.0"),
+            StringStruct("InternalName", "CipherNest"),
+            StringStruct("LegalCopyright", "Copyright (c) 2026 CipherNest contributors. MIT License."),
+            StringStruct("OriginalFilename", "CipherNest.exe"),
+            StringStruct("ProductName", "CipherNest"),
+            StringStruct("ProductVersion", "1.0.0"),
+          ],
+        )
+      ]
+    ),
+    VarFileInfo([VarStruct("Translation", [1033, 1200])]),
+  ],
+)

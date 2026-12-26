@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=CipherNest
+GenericName=Password Manager
+Comment=Local-first, encrypted password manager
+Exec=ciphernest %U
+Icon=ciphernest
+Terminal=false
+Categories=Utility;Security;Office;
+Keywords=password;vault;manager;security;encryption;totp;authenticator;
+StartupNotify=true
+StartupWMClass=ciphernest
