@@ -1,0 +1,11 @@
+EFF Large Wordlist (eff_large_wordlist.txt)
+===========================================
+
+Source: https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt
+Published by the Electronic Frontier Foundation as part of the Diceware Passphrase
+resource: https://www.eff.org/dice
+
+License: Creative Commons Attribution 3.0 United States (CC BY 3.0 US)
+https://creativecommons.org/licenses/by/3.0/us/
+
+The bundled file contains 7,776 words. CipherNest uses it for passphrase generation.
