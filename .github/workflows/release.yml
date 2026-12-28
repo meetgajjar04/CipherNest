@@ -143,14 +143,22 @@ jobs:
           chmod +x /tmp/appimagetool
           echo "APPIMAGETOOL=/tmp/appimagetool" >> "$GITHUB_ENV"
       - name: Build AppImage with PyInstaller
+        env:
+          PYTHON: python
         run: VERSION="$APP_VERSION" bash packaging/linux/build_appimage.sh
       - name: Package portable bundle tarball
         run: tar -C dist/linux -czf "dist/CipherNest-${APP_VERSION}-linux-x86_64.tar.gz" ciphernest
-      - name: Smoke test frozen executable (bundle layout)
+      - name: Smoke test frozen executable
         run: |
-          # Windowed binaries need a display; verify the frozen tree and launcher exist.
+          # --version exits before Qt starts, so it works headlessly on the runner.
           test -x dist/linux/ciphernest/ciphernest
           test -f "dist/CipherNest-${APP_VERSION}-x86_64.AppImage"
+          output="$(dist/linux/ciphernest/ciphernest --version)"
+          if [ "$output" != "CipherNest ${APP_VERSION}" ]; then
+            echo "Unexpected frozen --version output: $output" >&2
+            exit 1
+          fi
+          echo "Frozen bundle version check passed: $output"
       - name: Write SHA-256 checksums
         run: |
           cd dist
