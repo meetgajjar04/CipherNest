@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +16,23 @@ from ciphernest.ui.app import ApplicationWindow
 from ciphernest.utils import logging as logging_module
 
 pytestmark = pytest.mark.gui
+
+
+@pytest.fixture(autouse=True)
+def _keep_app_alive_after_window_destruction(themed_app: Any) -> Iterator[None]:
+    """Stop destroyed windows from calling ``QApplication.quit()`` between tests.
+
+    These tests run the real event loop and then let the window be destroyed after ``exec()``
+    returns. If ``quitOnLastWindowClosed`` is enabled, destroying that last window calls
+    ``quit()`` outside an event loop, leaving Qt's quit flag set so later tests' nested event
+    loops (for example ``qtbot.waitUntil``) return immediately.
+    """
+    previous = themed_app.quitOnLastWindowClosed()
+    themed_app.setQuitOnLastWindowClosed(False)
+    try:
+        yield
+    finally:
+        themed_app.setQuitOnLastWindowClosed(previous)
 
 
 def _no_logging(*_args: Any, **_kwargs: Any) -> None:
