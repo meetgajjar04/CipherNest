@@ -26,7 +26,10 @@ class _WindowsNativeFilter(QAbstractNativeEventFilter):
                 return False, 0
             from ctypes import wintypes
 
-            msg = wintypes.MSG.from_address(int(message))
+            address = int(message)
+            if address == 0:
+                return False, 0
+            msg = wintypes.MSG.from_address(address)
             if msg.message == 0x02B1 and int(msg.wParam) == 7:  # WM_WTSSESSION_CHANGE, lock
                 self._callback("session_lock")
             elif msg.message == 0x0218 and int(msg.wParam) == 4:  # WM_POWERBROADCAST, suspend
