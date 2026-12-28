@@ -3,7 +3,7 @@
 All notable changes to CipherNest are documented in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning.
 
-## [1.0.0] — 2026-12-26
+## [1.0.0] — 2026-12-28
 
 First release. Local-first, offline-by-default desktop password manager for Windows and Linux.
 

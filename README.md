@@ -1,5 +1,8 @@
 # CipherNest
 
+[![CI](https://github.com/meetgajjar04/CipherNest/actions/workflows/ci.yml/badge.svg)](https://github.com/meetgajjar04/CipherNest/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Your secrets, encrypted on your device.**
 
 CipherNest is a local-first, offline-by-default desktop password manager for Windows and
@@ -7,17 +10,55 @@ Linux, built with Python 3.12 and PySide6. It keeps logins, secure notes, paymen
 identities, TOTP authenticators, custom records, and encrypted file attachments inside a
 single encrypted SQLite vault. There are no accounts, no telemetry, and no cloud service.
 
-> **Status:** CipherNest 1.0.0 is implemented in this repository. On the Windows development
-> machine the automated test suite, quality gates, PyInstaller bundle, per-user Inno Setup
-> installer (silent install/launch/uninstall smoke), and portable zip were built and verified
-> locally. Linux artifacts (bundle, AppImage, tarball, Flatpak) are defined but were not built on
-> Windows, GitHub Actions has not been run from this local repository, and the release artifacts
-> are unsigned. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the evidence-backed state
-> of every feature, platform, and packaging target.
+> **Status: 1.0.0 public beta, unsigned builds.** Windows x64 downloads (installer, portable zip,
+> and SHA-256 checksums) are published on the [Releases page](https://github.com/meetgajjar04/CipherNest/releases).
+> No code-signing certificate is used yet, so Windows SmartScreen / "Unknown Publisher" warnings
+> are expected. On the Windows 11 development machine the full test and quality suite and local
+> PyInstaller/Inno Setup builds were verified; Linux artifacts are built in CI and are less
+> thoroughly verified (see below). Read [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the
+> evidence-backed state of every feature, platform, and packaging target.
 >
-> Project metadata uses `Development Status :: 4 - Beta` until Linux artifacts are built and
-> smoke-tested on Linux, GitHub Actions has run green, release artifacts are code-signed, and an
-> independent security review has been completed.
+> Project metadata uses `Development Status :: 4 - Beta` until release artifacts are code-signed,
+> Linux builds have been manually smoke-tested on Linux desktops, and an independent security review
+> has been completed.
+
+## Download and use (Windows)
+
+Get the latest files from [GitHub Releases](https://github.com/meetgajjar04/CipherNest/releases/latest):
+
+| File | What it is |
+|------|------------|
+| `CipherNest-1.0.0-Setup.exe` | Per-user installer for Windows 10/11 x64 (no administrator rights needed) |
+| `CipherNest-1.0.0-windows-x64-portable.zip` | Portable bundle: extract any folder and run `CipherNest.exe` |
+| `SHA256SUMS-*.txt` | SHA-256 checksums for both downloads (exact filename per release) |
+
+Verify the files before running them (each hash must match the matching line in the checksum file):
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\CipherNest-1.0.0-Setup.exe
+Get-FileHash -Algorithm SHA256 .\CipherNest-1.0.0-windows-x64-portable.zip
+Get-Content .\SHA256SUMS-windows-x64.txt
+```
+
+> **Unsigned beta — use with care.** Only run a download whose SHA-256 matches the checksum file
+> attached to the same GitHub release. Keep encrypted backups and test a restore before relying on
+> CipherNest as your only copy of important credentials. CipherNest protects vault data at rest; it
+> cannot protect an unlocked vault from malware or keyloggers on a compromised computer.
+
+First run:
+
+1. Launch CipherNest and create a master password (12+ characters). Save the recovery key shown
+   during setup somewhere offline — it is the only way to reset a forgotten master password.
+2. Use **New item** to add a login or other record, and the **Generator** and **Authenticator**
+   pages for strong passwords and TOTP codes.
+3. In **Settings → Backup & Restore**, create a manual `.cnbak` backup with its own passphrase and
+   enable automatic snapshots. Confirm that you can restore a backup.
+4. Use **Lock** when you leave, or let idle auto-lock protect the vault. Never keep the only copy of
+   a password in one place.
+
+The default data directory is `%LOCALAPPDATA%\CipherNest`. Set `CIPHERNEST_DATA_DIR` to use a
+different folder (for example on a portable drive). Linux users can run from source or use the
+Linux artifacts attached to a release; see [docs/LINUX_BUILD.md](docs/LINUX_BUILD.md).
 
 ## Highlights
 

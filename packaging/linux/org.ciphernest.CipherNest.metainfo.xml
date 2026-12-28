@@ -21,13 +21,13 @@
   <provides>
     <binary>ciphernest</binary>
   </provides>
-  <url type="homepage">https://github.com/ciphernest/ciphernest</url>
+  <url type="homepage">https://github.com/meetgajjar04/CipherNest</url>
   <developer_name>CipherNest contributors</developer_name>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="1.0.0" date="2026-12-26">
+    <release version="1.0.0" date="2026-12-28">
       <description>
-        <p>First stable release: encrypted vault, generator, authenticator, Security Center,
+        <p>First public beta release: encrypted vault, generator, authenticator, Security Center,
         encrypted backups and restore, CSV import/export, and optional breach check.</p>
       </description>
     </release>
