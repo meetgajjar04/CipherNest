@@ -16,7 +16,7 @@ export ARCH
 APPIMAGETOOL="${APPIMAGETOOL:-appimagetool}"
 APPIMAGETOOL_FLAGS="${APPIMAGETOOL_FLAGS:-}"
 
-if [ ! -x "$PYTHON" ]; then
+if ! command -v "$PYTHON" >/dev/null 2>&1 && [ ! -x "$PYTHON" ]; then
   echo "Python interpreter not found at $PYTHON (set PYTHON=/path/to/python)." >&2
   exit 1
 fi
