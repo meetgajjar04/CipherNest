@@ -204,15 +204,35 @@ class TestAutostart:
             autostart.is_autostart_enabled(command='"app"')
 
 
+class FakeQtClipboard:
+    """In-memory clipboard so this test does not depend on a platform clipboard plugin."""
+
+    def __init__(self) -> None:
+        self.value = ""
+
+    def setText(self, text: str) -> None:
+        self.value = text
+
+    def text(self) -> str:
+        return self.value
+
+    def clear(self) -> None:
+        self.value = ""
+
+
 class TestQtClipboard:
     def test_round_trip_and_missing_clipboard_fallback(
-        self, qapp: Any, monkeypatch: pytest.MonkeyPatch
+        self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
+        fake_clipboard = FakeQtClipboard()
+        monkeypatch.setattr(QGuiApplication, "clipboard", staticmethod(lambda: fake_clipboard))
         backend = QtClipboardBackend()
         backend.set_text("clipboard-test-value")
         assert backend.text() == "clipboard-test-value"
+        assert fake_clipboard.value == "clipboard-test-value"
         backend.clear()
         assert backend.text() == ""
+        assert fake_clipboard.value == ""
 
         monkeypatch.setattr(QGuiApplication, "clipboard", staticmethod(lambda: None))
         backend.set_text("ignored")
@@ -220,6 +240,7 @@ class TestQtClipboard:
         backend.clear()
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows session monitor adapter")
 class TestSessionMonitorWindows:
     def test_native_filter_maps_lock_and_suspend_messages(self) -> None:
         from ctypes import wintypes
