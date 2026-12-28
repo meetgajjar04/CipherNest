@@ -30,9 +30,9 @@ repos:
         language: system
         pass_filenames: false
         files: ^src/
-      - id: pytest-unit
-        name: pytest (unit)
-        entry: python -m pytest -q tests/unit
+      - id: pytest-unit-security
+        name: pytest (unit + security)
+        entry: python -m pytest -q tests/unit tests/security
         language: system
         pass_filenames: false
         stages: [pre-push]

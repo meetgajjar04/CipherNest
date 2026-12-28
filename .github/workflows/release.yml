@@ -4,10 +4,6 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
-    inputs:
-      tag:
-        description: Existing tag to publish artifacts for (optional on tag pushes)
-        required: false
 
 permissions:
   contents: write
@@ -22,6 +18,15 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      - name: Determine version
+        shell: pwsh
+        run: |
+          $version = python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])"
+          if ($LASTEXITCODE -ne 0 -or -not $version) { throw "Could not read project version" }
+          if ($env:GITHUB_REF -like 'refs/tags/v*' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Tag $($env:GITHUB_REF_NAME) does not match pyproject.toml version $version"
+          }
+          "APP_VERSION=$version" >> $env:GITHUB_ENV
       - name: Install build dependencies
         run: python -m pip install --upgrade pip && python -m pip install -e ".[build]"
       - name: Verify generated assets are current
@@ -31,30 +36,65 @@ jobs:
       - name: Build PyInstaller bundle
         run: pyinstaller --noconfirm --clean --distpath dist --workpath build\pyinstaller packaging\windows\CipherNest.spec
       - name: Smoke test frozen executable (--version)
+        shell: pwsh
         run: |
           if (-not (Test-Path "dist\CipherNest\CipherNest.exe")) { throw "CipherNest.exe missing" }
-          $p = Start-Process -FilePath "dist\CipherNest\CipherNest.exe" -ArgumentList "--version" -PassThru -Wait
-          if ($p.ExitCode -ne 0) { throw "CipherNest.exe --version failed with $($p.ExitCode)" }
-      - name: Install Inno Setup
-        run: |
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) {
-            choco install innosetup -y --no-progress
+          $out = Join-Path $env:RUNNER_TEMP "cn-version.txt"
+          $err = Join-Path $env:RUNNER_TEMP "cn-version.err.txt"
+          $p = Start-Process -FilePath "dist\CipherNest\CipherNest.exe" -ArgumentList "--version" `
+            -RedirectStandardOutput $out -RedirectStandardError $err -PassThru -Wait -NoNewWindow
+          $printed = (Get-Content -Raw -LiteralPath $out -ErrorAction SilentlyContinue)
+          if ($null -ne $printed) { $printed = $printed.Trim() }
+          if ($p.ExitCode -ne 0 -or $printed -ne "CipherNest $env:APP_VERSION") {
+            throw "CipherNest.exe --version failed (exit=$($p.ExitCode), output=$printed)"
           }
-      - name: Build installer
+      - name: Install Inno Setup
+        shell: pwsh
         run: |
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) { throw "ISCC.exe was not found after installing Inno Setup" }
-          & $iscc "packaging\windows\installer.iss"
+          $candidates = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "${env:ProgramFiles}\Inno Setup 6\ISCC.exe",
+            "${env:LOCALAPPDATA}\Programs\Inno Setup 6\ISCC.exe"
+          )
+          $iscc = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            $iscc = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          }
+          if (-not $iscc) { throw "ISCC.exe was not found after installing Inno Setup" }
+          "ISCC=$iscc" >> $env:GITHUB_ENV
+          Write-Host "Using Inno Setup compiler: $iscc"
+      - name: Build installer
+        shell: pwsh
+        run: |
+          & $env:ISCC "packaging\windows\installer.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with $LASTEXITCODE" }
       - name: Package portable bundle
-        run: Compress-Archive -Path "dist\CipherNest\*" -DestinationPath "dist\CipherNest-1.0.0-windows-x64-portable.zip"
+        shell: pwsh
+        run: |
+          $portable = "dist\CipherNest-$($env:APP_VERSION)-windows-x64-portable.zip"
+          Compress-Archive -Path "dist\CipherNest\*" -DestinationPath $portable
+      - name: Write SHA-256 checksums
+        shell: pwsh
+        run: |
+          $artifacts = @(
+            "dist\installer\CipherNest-$($env:APP_VERSION)-Setup.exe",
+            "dist\CipherNest-$($env:APP_VERSION)-windows-x64-portable.zip"
+          )
+          $lines = foreach ($artifact in $artifacts) {
+            if (-not (Test-Path -LiteralPath $artifact)) { throw "Missing release artifact: $artifact" }
+            $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $artifact).Hash.ToLowerInvariant()
+            "$hash  $(Split-Path -Leaf $artifact)"
+          }
+          Set-Content -Path "dist\SHA256SUMS-windows-x64.txt" -Value $lines -Encoding ascii
+          Get-Content -Path "dist\SHA256SUMS-windows-x64.txt"
       - uses: actions/upload-artifact@v4
         with:
           name: CipherNest-windows
           path: |
             dist/installer/CipherNest-*-Setup.exe
             dist/CipherNest-*-windows-x64-portable.zip
+            dist/SHA256SUMS-windows-x64.txt
           if-no-files-found: error
       - name: Publish release assets
         if: startsWith(github.ref, 'refs/tags/v')
@@ -64,6 +104,7 @@ jobs:
           files: |
             dist/installer/CipherNest-*-Setup.exe
             dist/CipherNest-*-windows-x64-portable.zip
+            dist/SHA256SUMS-windows-x64.txt
 
   linux:
     name: Linux bundle and AppImage
@@ -74,6 +115,18 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      - name: Determine version
+        run: |
+          version="$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")"
+          if [ -z "$version" ]; then
+            echo "Could not read project version" >&2
+            exit 1
+          fi
+          if [[ "${GITHUB_REF:-}" == refs/tags/v* && "${GITHUB_REF_NAME:-}" != "v$version" ]]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match pyproject.toml version $version" >&2
+            exit 1
+          fi
+          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
       - name: Install Linux build libraries
         run: |
           sudo apt-get update
@@ -90,20 +143,27 @@ jobs:
           chmod +x /tmp/appimagetool
           echo "APPIMAGETOOL=/tmp/appimagetool" >> "$GITHUB_ENV"
       - name: Build AppImage with PyInstaller
-        run: bash packaging/linux/build_appimage.sh
+        run: VERSION="$APP_VERSION" bash packaging/linux/build_appimage.sh
       - name: Package portable bundle tarball
-        run: tar -C dist/linux -czf dist/CipherNest-1.0.0-linux-x86_64.tar.gz ciphernest
-      - name: Smoke test frozen executable (import path)
+        run: tar -C dist/linux -czf "dist/CipherNest-${APP_VERSION}-linux-x86_64.tar.gz" ciphernest
+      - name: Smoke test frozen executable (bundle layout)
         run: |
           # Windowed binaries need a display; verify the frozen tree and launcher exist.
           test -x dist/linux/ciphernest/ciphernest
-          test -f dist/CipherNest-1.0.0-linux-x86_64.AppImage
+          test -f "dist/CipherNest-${APP_VERSION}-x86_64.AppImage"
+      - name: Write SHA-256 checksums
+        run: |
+          cd dist
+          sha256sum "CipherNest-${APP_VERSION}-x86_64.AppImage" \
+            "CipherNest-${APP_VERSION}-linux-x86_64.tar.gz" > SHA256SUMS-linux-x86_64.txt
+          cat SHA256SUMS-linux-x86_64.txt
       - uses: actions/upload-artifact@v4
         with:
           name: CipherNest-linux
           path: |
             dist/CipherNest-*-x86_64.AppImage
             dist/CipherNest-*-linux-x86_64.tar.gz
+            dist/SHA256SUMS-linux-x86_64.txt
           if-no-files-found: error
       - name: Publish release assets
         if: startsWith(github.ref, 'refs/tags/v')
@@ -113,3 +173,4 @@ jobs:
           files: |
             dist/CipherNest-*-x86_64.AppImage
             dist/CipherNest-*-linux-x86_64.tar.gz
+            dist/SHA256SUMS-linux-x86_64.txt
