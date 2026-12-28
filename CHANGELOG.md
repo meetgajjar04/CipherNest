@@ -68,21 +68,31 @@ First release. Local-first, offline-by-default desktop password manager for Wind
 
 ### Verification notes for this release
 
-- Automated tests: **320 passed in 908.35 s (15:08)** across 15 modules (unit 160, integration 88,
-  GUI 72 collected cases) with **83% total branch coverage** in the recorded coverage run; see
-  [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for details and uncovered areas.
-- Quality gates run locally: Ruff check and format check (81 files), mypy (60 source files),
-  Bandit (exit 0; informational `# nosec` comment warnings only), `pip-audit` (plain and
-  `--skip-editable`: no known vulnerabilities), and `pre-commit validate-config` (exit 0).
-- Windows PyInstaller bundle was rebuilt cleanly with PyInstaller 6.22.3 (exit 0; 335 files,
-  132,050,829 bytes) and smoke-tested on the Windows 11 development machine: `CipherNest.exe
-  --version` exited 0 with `CipherNest 1.0.0`; the GUI launched against an isolated
-  `CIPHERNEST_DATA_DIR`, showed a responding "CipherNest" window, initialized the data directory,
-  and exited 0 when closed. The Inno Setup compiler was not installed there, so the installer
-  script was not compiled locally.
+- Automated tests and coverage: see [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) §2 for the
+  recorded full-run counts, per-module breakdown, branch coverage, and remaining uncovered areas.
+  The suite now includes `tests/security/` Hypothesis property tests for crypto/encoding/TOTP/
+  generator invariants, an end-to-end plaintext scan of data files/logs/backups, and a socket-level
+  offline-by-default audit. `pyproject.toml` enforces a minimum branch coverage of 80%.
+- Quality and static validation run locally: Ruff check and format check, mypy (60 source files),
+  Bandit (exit 0; informational `# nosec` comment warnings only), `pip-audit --skip-editable` (no
+  known vulnerabilities), `pre-commit validate-config` and `pre-commit run --all-files` (all
+  hooks passed), `actionlint` on both workflows, `shellcheck -x -S warning` on the Linux build
+  scripts and `AppRun`, and PyYAML workflow parsing.
+- Windows artifacts built locally on the Windows 11 development machine: PyInstaller bundle
+  (258 files, 129,613,294 bytes after excluding dev/test-only packages), Inno Setup 6.7.4 per-user
+  installer (`CipherNest-1.0.0-Setup.exe`, 37,376,537 bytes), and portable zip
+  (`CipherNest-1.0.0-windows-x64-portable.zip`, 53,198,671 bytes); `dist/SHA256SUMS-windows-x64.txt`
+  records their hashes. Frozen and installed GUI/`--version` smoke tests, silent install, and
+  silent uninstall passed; details are in [docs/WINDOWS_BUILD.md](docs/WINDOWS_BUILD.md).
 - Linux PyInstaller/AppImage/tarball definitions are wired into the GitHub release workflow for a
   Linux runner; the Flatpak manifest/script is not wired into CI. **None of the Linux artifacts
   were built or smoke-tested** on the Windows development machine or anywhere in this delivery.
+- GitHub Actions workflows were linted locally but have not run on GitHub (no remote configured);
+  Windows artifacts are unsigned (expect SmartScreen warnings), and no independent security audit
+  or reproducible-build attestation exists. Project metadata therefore declares
+  `Development Status :: 4 - Beta` rather than Production/Stable until Linux artifacts are built
+  and verified on Linux, hosted CI runs green, artifacts are signed, and an independent review is
+  completed.
 
 ### Known limitations and not included in 1.0.0
 
@@ -91,9 +101,10 @@ First release. Local-first, offline-by-default desktop password manager for Wind
   [docs/SECURITY_LIMITATIONS.md](docs/SECURITY_LIMITATIONS.md).
 - No OS keychain/device-bound quick unlock, browser extension/autofill, multiple vaults, sync,
   passkeys/FIDO2, hardware-key unlock, mobile companion, or cloud service.
-- No Hypothesis property-based/fuzz test suite (Hypothesis is an unused dev dependency), no
-  exhaustive plaintext scan of every WAL/log path, and no dedicated log-file or file-permission test
-  module. Security regression tests are distributed across unit, integration, and GUI tests.
+- No real-OS automation for tray menus, login-time autostart, or OS session-lock/suspend delivery
+  (unit tests use fakes for platform adapters and GUI tests simulate hook events), no real Windows
+  ACL enforcement beyond best-effort `os.chmod`, no contrast/DPI accessibility audit, and no
+  5,000-record performance benchmark.
 - No code signing, reproducible builds, independent security audit, or auto-update.
 - `CIPHERNEST_DATA_DIR` (environment variable) is the supported way to point the app at a different
   data directory; there is no `--data-dir` CLI flag.

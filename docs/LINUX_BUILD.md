@@ -22,6 +22,9 @@ Read this before relying on the scripts:
   they are best-effort. Inactivity auto-lock and manual lock always work. Tray support requires a
   StatusNotifier/AppIndicator host.
 - No code signing or reproducible builds are provided for 1.0.0.
+- Locally on Windows, the Linux build scripts and `AppRun` pass `shellcheck -x -S warning`, both
+  workflows pass `actionlint`, and the workflow YAML parses; these are static checks only and do not
+  replace running the Linux build on a Linux host.
 
 If you build on Linux, verify the produced AppImage/tarball/Flatpak on your target distribution
 and report results.

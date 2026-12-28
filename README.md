@@ -7,11 +7,17 @@ Linux, built with Python 3.12 and PySide6. It keeps logins, secure notes, paymen
 identities, TOTP authenticators, custom records, and encrypted file attachments inside a
 single encrypted SQLite vault. There are no accounts, no telemetry, and no cloud service.
 
-> **Status:** CipherNest 1.0.0 is implemented in this repository. The Python test suite, quality
-> gates, and a Windows PyInstaller bundle were run locally; installer compilation and Linux
-> artifacts (AppImage/Flatpak) are defined but were not built on the Windows development machine.
-> See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the evidence-backed state of every
-> feature, platform, and packaging target.
+> **Status:** CipherNest 1.0.0 is implemented in this repository. On the Windows development
+> machine the automated test suite, quality gates, PyInstaller bundle, per-user Inno Setup
+> installer (silent install/launch/uninstall smoke), and portable zip were built and verified
+> locally. Linux artifacts (bundle, AppImage, tarball, Flatpak) are defined but were not built on
+> Windows, GitHub Actions has not been run from this local repository, and the release artifacts
+> are unsigned. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the evidence-backed state
+> of every feature, platform, and packaging target.
+>
+> Project metadata uses `Development Status :: 4 - Beta` until Linux artifacts are built and
+> smoke-tested on Linux, GitHub Actions has run green, release artifacts are code-signed, and an
+> independent security review has been completed.
 
 ## Highlights
 

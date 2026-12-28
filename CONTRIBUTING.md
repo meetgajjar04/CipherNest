@@ -54,9 +54,9 @@ $env:QT_QPA_PLATFORM = "offscreen"
 ## Pre-commit hooks
 
 `.pre-commit-config.yaml` runs whitespace/EOF/YAML/TOML/JSON checks, large-file and private-key
-detection, Ruff lint/format, mypy on `src/ciphernest`, and (at pre-push) the unit test suite. Hooks
-marked `language: system` use `python` from your activated virtual environment, so install and run
-`pre-commit` from inside `.venv`.
+detection, Ruff lint/format, mypy on `src/ciphernest`, and (at pre-push) the unit and security
+test suites. Hooks marked `language: system` use `python` from your activated virtual
+environment, so install and run `pre-commit` from inside `.venv`.
 
 ## What to change, and where
 
@@ -68,7 +68,7 @@ marked `language: system` use `python` from your activated virtual environment, 
 | Vault, auth, backups, attachments, import/export, audit, breach | `src/ciphernest/services/` |
 | OS-specific behavior (paths, permissions, autostart, session events) | `src/ciphernest/platform/` |
 | UI, dialogs, themes, workers | `src/ciphernest/ui/` |
-| Tests | `tests/unit/`, `tests/integration/`, `tests/gui/` |
+| Tests | `tests/unit/`, `tests/integration/`, `tests/gui/`, `tests/security/` |
 | Packaging, CI, release | `packaging/`, `.github/workflows/` |
 | Generated assets and screenshots | `scripts/generate_assets.py`, `scripts/capture_screenshots.py` |
 
@@ -108,8 +108,10 @@ SQLite or cryptographic keys directly, and business logic must not branch on `sy
 - GUI tests use `tests/gui/conftest.py` fixtures and run with `QT_QPA_PLATFORM=offscreen`. Patch
   module-level dialog helpers/shim classes (for example `ciphernest.ui.dialogs.QFileDialog`,
   `ConfirmDialog.ask`, `TaskRunner` via `synchronous_runner=True`), not PySide6 Qt class attributes.
-- There are currently **no Hypothesis property-based tests**; do not describe the suite as having
-  them unless you add them. Keep [docs/TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md) accurate.
+- Hypothesis property-based tests live in `tests/security/test_crypto_properties.py` (`@given`
+  suites for crypto/encoding/TOTP/generator invariants). Add property tests for new invariants, or
+  deterministic negative/tamper tests. Keep [docs/TESTING_STRATEGY.md](docs/TESTING_STRATEGY.md)
+  accurate.
 - Update the relevant docs when behavior, formats, limits, or known limitations change:
   `ENCRYPTION_DESIGN.md`, `AUTHENTICATION_FLOW.md`, `DATABASE_DESIGN.md`,
   `BACKUP_AND_RECOVERY.md`, `SECURITY_ARCHITECTURE.md`, `SECURITY_REQUIREMENTS.md`,

@@ -43,7 +43,7 @@ signing, reproducible builds, auto-update, and an independent security audit. Se
 | FR-AUTH-05 | `services/auth.py::AuthThrottle`; `ui/auth.py` error display | integration `TestThrottle.test_third_failure_triggers_incremental_delay`, `test_throttle_backoff_caps_at_thirty_seconds`; GUI `test_unlock_with_wrong_then_correct_password` |
 | FR-AUTH-06 | `services/controller.py::lock`; `UnlockedSession.close`; `services/clipboard.py::ClipboardManager.lock`; `ui/app.py::ApplicationWindow.lock`; `ui/shell.py::clear_sensitive_state` | integration `TestSetupAndUnlock.test_lock_clears_session_and_unlock_restores_data`; unit `test_clipboard_session.py::TestClipboardManager`; GUI `test_shell_navigation.py::test_manual_lock_clears_ui_state_clipboard_and_reveals` |
 | FR-AUTH-07 | `services/session.py::SessionTimeout`; `ui/shell.py` 1 s tick; `services/settings.py` | unit `TestSessionTimeout`; GUI `test_shell_navigation.py::test_idle_auto_lock_fires_from_shell_tick`, `test_activity_events_touch_the_session_timeout`, `test_auto_lock_settings_update_shell_caption`; `test_auth_flow.py::test_recovery_unlock_on_locked_window_then_auto_lock_returns_to_auth` |
-| FR-AUTH-08 | `platform/session_monitor.py::SessionMonitor`; `ui/shell.py::_on_os_event`; `ui/app.py` wiring | GUI `test_shell_navigation.py::test_os_lock_and_suspend_hooks_lock_when_enabled`, `test_os_lock_hooks_can_be_disabled_in_settings` (hook delivery is simulated; OS notification delivery itself is not automated, and Linux D-Bus hooks are unverified on the Windows dev host) |
+| FR-AUTH-08 | `platform/session_monitor.py::SessionMonitor`; `ui/shell.py::_on_os_event`; `ui/app.py` wiring | GUI `test_shell_navigation.py::test_os_lock_and_suspend_hooks_lock_when_enabled`, `test_os_lock_hooks_can_be_disabled_in_settings` (hook delivery is simulated) and unit `test_platform_layer.py` (native Windows message filter mapping, `SessionMonitor` register/unregister/failure behavior, Linux D-Bus signals with a fake bus); real OS notification delivery and Linux D-Bus runtime are not automated |
 | FR-AUTH-09 | `services/auth.py::change_password`; `ui/dialogs.py::ChangePasswordDialog` | integration `TestReauthAndCredentials.test_change_password_keeps_data_and_recovery`, `test_change_password_validation`; GUI `test_settings_backup_ui.py::test_change_password_dialog_validates_and_changes_credentials` |
 | FR-AUTH-10 | `services/auth.py::regenerate_recovery`; `ui/dialogs.py::RegenerateRecoveryDialog` | integration `TestReauthAndCredentials.test_regenerate_recovery_key_invalidates_old_key`; GUI `test_regenerate_recovery_dialog_flow_and_early_close` |
 | FR-AUTH-11 | `services/controller.py::reset_password_with_recovery`; `services/auth.py::reset_password_with_recovery`; `ui/auth.py` reset page | integration `TestReauthAndCredentials.test_reset_password_with_recovery_unlocks_and_swaps_password`, `test_reset_password_validation`; GUI `test_auth_flow.py::test_reset_password_with_recovery_key_then_unlock_with_new_password` |
@@ -108,7 +108,7 @@ signing, reproducible builds, auto-update, and an independent security audit. Se
 | FR-ATT-02 | `services/attachments.py` chunked AES-256-GCM, nonce/AAD, truncation checks | integration `TestAttachments.test_empty_and_chunked_attachments_round_trip`, `test_attachment_header_validation`, `test_attachment_store_rejects_wrong_id` |
 | FR-ATT-03 | `services/attachments.py::export_file` (sibling `.part` temp + replace); items page export | integration `TestAttachments.test_add_export_delete_attachment`; GUI `test_items_page_attachment_add_export_and_delete`, `test_items_page_cancel_attachment_pickers_do_nothing` |
 | FR-ATT-04 | `services/vault.py::delete_attachment`, `delete_record`; `services/attachments.py::remove_file` | integration `TestAttachments.test_add_export_delete_attachment`, `test_delete_record_removes_attachment_files` (orphan files are ignored by design; no automatic orphan cleanup exists) |
-| FR-ATT-05 | `models/vault.py::sanitize_export_filename`, `AttachmentInfo` validators; `services/attachments.py` path checks | unit `test_models_and_export.py::TestSanitizeFilename`; integration `TestAttachments`; `test_backup_restore.py::TestArchiveValidation.test_path_traversal_and_symlink_entries_rejected` |
+| FR-ATT-05 | `models/vault.py::sanitize_export_filename`, `AttachmentInfo` validators; `services/attachments.py` path checks | unit `test_models_and_export.py::TestSanitizeFilename`, `test_attachments.py` (header codec/limits, streaming round-trip/export, tamper/truncation/context errors, source-changed rollback, rotation, copy/remove); integration `TestAttachments`; `test_backup_restore.py::TestArchiveValidation.test_path_traversal_and_symlink_entries_rejected` |
 
 ### 2.7 Backup, restore, import, and export
 
@@ -129,7 +129,7 @@ signing, reproducible builds, auto-update, and an independent security audit. Se
 |----|----------------|-----------------|
 | FR-SET-01 | `ui/themes.py`; `services/settings.py::AppPreferences`; `ui/pages/settings.py` General tab; `main.py` | integration `TestSettingsAndPrefs.test_app_preferences`; GUI `test_settings_general_theme_rebuild_and_preferences`, `test_main_starts_event_loop_shows_window_and_releases_lock` |
 | FR-SET-02 | `models/settings.py::VaultSettings`; `services/settings.py::SettingsService`; `ui/pages/settings.py` Security/Backup tabs; `ui/shell.py` timers | integration `TestSettingsAndPrefs.test_update_settings_persists_encrypted`, `test_invalid_setting_raises_format_error`; unit `test_models_and_export.py::TestVaultSettings`; GUI `test_settings_security_tab_saves_and_refreshes_shell`, `test_settings_backup_tab_snapshot_now_and_folder_choice` |
-| FR-SET-03 | `platform/autostart.py`; `services/controller.py::set_autostart`; `ui/pages/settings.py` switches; `AppPreferences` | integration `TestSettingsAndPrefs.test_app_preferences`; GUI `test_settings_general_theme_rebuild_and_preferences` (autostart OS registration itself is not exercised end-to-end in tests) |
+| FR-SET-03 | `platform/autostart.py`; `services/controller.py::set_autostart`; `ui/pages/settings.py` switches; `AppPreferences` | unit `test_platform_layer.py` (fake `winreg` HKCU Run round-trip/errors, XDG `.desktop` round-trip/percent escaping/failure, disabled autostart no-op); integration `TestSettingsAndPrefs.test_app_preferences`; GUI `test_settings_general_theme_rebuild_and_preferences` (real OS login-time autostart is not exercised) |
 | FR-SET-04 | `ui/app.py` (`QSystemTrayIcon`, menu Open/Lock/Quit, close-to-tray behavior) | GUI `test_main.py::test_main_minimized_flag_without_vault_still_shows_window`, `test_shell_navigation.py::test_closing_window_shuts_down_controller`, `test_start_minimized_without_tray_stays_visible` (GUI tests disable the tray with `enable_tray=False`; real tray menus are not automated) |
 | FR-SET-05 | `ui/pages/settings.py::_build_about_tab` | GUI `test_settings_tabs_navigation_and_defaults` |
 | FR-SET-06 | `platform/single_instance.py::SingleInstanceLock`; `main.py` | GUI `test_main.py::test_main_refuses_second_instance_and_keeps_first_lock`, `test_main_starts_event_loop_shows_window_and_releases_lock` |
@@ -139,15 +139,15 @@ signing, reproducible builds, auto-update, and an independent security audit. Se
 | ID | Implementation / evidence | Automated tests |
 |----|---------------------------|-----------------|
 | NFR-01 | Python 3.12+ (`pyproject.toml`, `mypy` strict-ish settings with typed public functions); modular `src/ciphernest/` packages | mypy gate on `src/ciphernest`; import layering in `docs/ARCHITECTURE.md` |
-| NFR-02 | No telemetry/update/network calls except opt-in `services/breach.py`; bundled assets | unit `TestBreachChecker`; code inspection (network module allowlist in docs); GUI breach tests with fakes |
-| NFR-03 | Windows and Linux code paths in `platform/`; no admin requirement (Inno `PrivilegesRequired=lowest`) | GUI/integration suites on the Windows host; Linux CI workflow defined but not run locally; Linux build/packaging unverified on this host |
-| NFR-04 | `security/kdf.py::current_kdf_config` (256 MiB, t=3, p=1; measured ~0.70 s on build host); `TaskRunner` work in `ui/auth.py`, dialogs, settings | unit `TestKdf.test_current_config_matches_documented_production_parameters`; GUI tests run with `synchronous_runner=True` (worker thread handoff itself not covered by a real threaded GUI test) |
+| NFR-02 | No telemetry/update/network calls except opt-in `services/breach.py`; bundled assets | unit `TestBreachChecker`; `tests/security/test_offline_defaults.py` (blocks sockets/DNS/urllib and runs a full local vault/settings/backup/install lifecycle with zero network attempts; audits the opt-in HIBP request and blocks raw sockets); GUI breach tests with fakes |
+| NFR-03 | Windows and Linux code paths in `platform/`; no admin requirement (Inno `PrivilegesRequired=lowest`) | GUI/integration suites on the Windows host; `tests/unit/test_platform_layer.py` exercises Windows/Linux autostart, native session filter, D-Bus signals, and Qt clipboard through fakes; real Linux runtime/build/packaging remains unverified on this host |
+| NFR-04 | `security/kdf.py::current_kdf_config` (256 MiB, t=3, p=1; measured ~0.70 s on build host); `TaskRunner` work in `ui/auth.py`, dialogs, settings | unit `TestKdf.test_current_config_matches_documented_production_parameters`; `tests/unit/test_worker.py` verifies real `QThreadPool` execution off the UI thread with callbacks delivered on the UI thread (GUI tests themselves use `synchronous_runner=True`) |
 | NFR-05 | `services/vault.py` decrypt-once cache + in-memory filtering | integration `TestSearchAndFilters`; **no 5,000-record performance benchmark exists** |
-| NFR-06 | `database/migrations.py`; `database/database.py::_apply_migrations`; `DatabaseVersionError` | code review; migration application runs during every integration/GUI test setup; no dedicated upgrade-from-old-schema test module |
-| NFR-07 | SQLite WAL/`synchronous=FULL`, `Database.transaction`; atomic temp-file replacement in attachments/backups/exports; startup `PRAGMA integrity_check` | integration `TestAttachments`, `TestRestore`, `TestInterruptedRestoreRecovery`; unit `TestExport.test_exports_written_atomically` |
-| NFR-08 | `secrets` usage in `security/`, `services/`; safe error messages; log call sites; `.part`/`.tmp-` sibling temp files | unit `TestPasswordGenerator`, `TestRecoveryKey`, `TestKdf`, `TestAead`; integration attachment/restore/export tests; code review (no exhaustive log/WAL plaintext scanner test) |
+| NFR-06 | `database/migrations.py`; `database/database.py::_apply_migrations`; `DatabaseVersionError` | `tests/unit/test_database_lifecycle.py` covers migration application, rollback on failure, inconsistent history rejection, newer-schema rejection, PRAGMAs, transaction/rollback errors, integrity check, backup/checkpoint modes, and corruption handling |
+| NFR-07 | SQLite WAL/`synchronous=FULL`, `Database.transaction`; atomic temp-file replacement in attachments/backups/exports; startup `PRAGMA integrity_check` | integration `TestAttachments`, `TestRestore`, `TestInterruptedRestoreRecovery`; unit `TestExport.test_exports_written_atomically`, `test_database_lifecycle.py`, `test_attachments.py` (streaming temp + fsync + atomic replace, source-changed rollback) |
+| NFR-08 | `secrets` usage in `security/`, `services/`; safe error messages; log call sites; `.part`/`.tmp-` sibling temp files | unit `TestPasswordGenerator`, `TestRecoveryKey`, `TestKdf`, `TestAead`, `test_logging_permissions.py`; `tests/security/test_no_plaintext_leaks.py` scans the full data dir, logs, manual `.cnbak`, and auto `.cnauto` ZIP members for plaintext markers/passwords/recovery keys across all record types, attachments, settings, rotation, exports, and failed unlock; plus integration attachment/restore/export tests |
 | NFR-09 | Accessible names/tooltips/focus handling in `ui/`; tokens in `ui/themes.py` | GUI navigation/editor/settings tests; no automated contrast/DPI accessibility audit |
-| NFR-10 | `pyproject.toml` tool config; CI `quality` + `audit` jobs | local runs of Ruff, mypy, Bandit, pip-audit, pytest with coverage reported in `PROJECT_STATUS.md`; GitHub Actions workflows not executed locally |
+| NFR-10 | `pyproject.toml` tool config; CI `quality` + `audit` jobs; `fail_under = 80` coverage gate | local runs of Ruff, mypy, Bandit, pip-audit, pytest with branch coverage gate reported in `PROJECT_STATUS.md`; GitHub Actions workflows statically validated with `actionlint`/YAML parsing but not executed on GitHub |
 
 ## 4. Security Requirements
 
@@ -155,8 +155,8 @@ Each `SEC-*` row below refers to the numbered security requirements in `REQUIREM
 
 | ID | Implementation | Automated tests / verification |
 |----|----------------|-------------------------------|
-| SEC-01 | `security/aead.py` (AESGCM, 12-byte random nonces, no nonce reuse per key via fresh nonces and per-attachment keys) | unit `test_security_primitives.py::TestAead`; integration attachment/backup/record tests |
-| SEC-02 | `security/kdf.py` (`KdfConfig`, `current_kdf_config`, JSON validation); `services/auth.py::_upgrade_wrapper` | unit `TestKdf` (6 tests including range rejection); integration `TestKdfUpgrade.test_successful_unlock_upgrades_old_wrapper_parameters`; `TestManualBackup.test_malicious_kdf_header_parameters_rejected_before_derivation` |
+| SEC-01 | `security/aead.py` (AESGCM, 12-byte random nonces, no nonce reuse per key via fresh nonces and per-attachment keys) | unit `test_security_primitives.py::TestAead`; Hypothesis `tests/security/test_crypto_properties.py` (AEAD round-trip, every-byte tamper, wrong AAD/key, canonical JSON, HKDF); integration attachment/backup/record tests |
+| SEC-02 | `security/kdf.py` (`KdfConfig`, `current_kdf_config`, JSON validation); `services/auth.py::_upgrade_wrapper` | unit `TestKdf` (6 tests including range rejection); Hypothesis KDF-parameter/config validation; integration `TestKdfUpgrade.test_successful_unlock_upgrades_old_wrapper_parameters`; `TestManualBackup.test_malicious_kdf_header_parameters_rejected_before_derivation` |
 | SEC-03 | `security/keys.py` (VEK/DEK generation via `secrets.token_bytes`; HKDF only for subkeys) | unit `TestKeyHierarchy`; code review |
 | SEC-04 | `security/recovery.py`; `services/auth.py` (`recovery` wrapper) | unit `TestRecoveryKey`; integration unlock/reset/regenerate tests |
 | SEC-05 | AAD builders in `security/keys.py`, `services/attachments.py`, `services/backup.py`, `services/vault.py` | unit `TestAead`, `TestKeyHierarchy`; integration `TestArchiveValidation`, `TestManualBackup.test_tampered_backup_fails_authentication` |
@@ -166,7 +166,7 @@ Each `SEC-*` row below refers to the numbered security requirements in `REQUIREM
 | SEC-09 | `services/controller.py::require_session`; `VaultLockedError` paths in services; `KeyManager.lock`/zeroize helper | unit `TestKeyHierarchy.test_key_manager_derives_purpose_keys_and_locks`; integration `TestBreachAndExport.test_import_into_locked_controller_fails`; GUI `test_manual_lock_clears_ui_state_clipboard_and_reveals` |
 | SEC-10 | Zip member allowlists and manual streaming extraction in `services/backup.py`; no `extractall` | integration `TestArchiveValidation` (`test_extra_member_rejected`, `test_path_traversal_and_symlink_entries_rejected`, `test_tampered_db_member_fails_hash`) |
 | SEC-11 | `services/import_export.py`; auth re-checks in `services/auth.py::verify_password`; `services/breach.py` opt-in | unit `TestImportCsv`, `TestExport`, `TestBreachChecker`; integration `TestBreachAndExport`; GUI `test_export_dialog_csv_and_json_with_warnings_and_wrong_password`, breach-check tests |
-| SEC-12 | Distributed tests; explicit plaintext-marker assertions exist in `tests/gui/test_records_ui.py` (attachment bytes) and `tests/gui/test_settings_backup_ui.py` (`.cnbak` raw bytes) plus generic credential-error and tamper tests | **No exhaustive plaintext scan of every WAL/log path exists**; Git history `.gitignore` excludes vault/backup/attachment/export/log patterns |
+| SEC-12 | `tests/security/test_no_plaintext_leaks.py`: E2E scan of raw data-dir files/logs, manual `.cnbak` raw bytes, and auto `.cnauto` ZIP members for UTF-8/UTF-16LE markers, passwords, backup passphrase, and recovery-key variants; plus GUI attachment/manual-backup marker assertions and credential/tamper tests | `tests/security/`, `tests/gui/test_records_ui.py`, `tests/gui/test_settings_backup_ui.py`; Git history `.gitignore` excludes vault/backup/attachment/export/log patterns |
 
 ## 5. Platform, Performance, Accessibility, Offline, and Privacy Requirements
 
@@ -174,33 +174,37 @@ These rows map the requirements in `REQUIREMENTS.md` §4–§8.
 
 | Area | Implementation | Tests / verification status |
 |------|----------------|-----------------------------|
-| Data dirs (Win/Linux) | `platform/paths.py::AppPaths.resolve` (`CIPHERNEST_DATA_DIR` override, `platformdirs`) | code review; every integration/GUI test uses a temp data dir via `CIPHERNEST_DATA_DIR`/`AppPaths` |
-| Windows packaging | `packaging/windows/CipherNest.spec`, `installer.iss`, `version_info.txt`, `docs/WINDOWS_BUILD.md` | PyInstaller bundle built and smoke-tested on the dev host; Inno Setup installer **not compiled** on the dev host (script only) |
-| Linux packaging | `packaging/linux/CipherNest.spec`, `build_appimage.sh`, `build_flatpak.sh`, desktop/metainfo, Flatpak manifest, `docs/LINUX_BUILD.md` | **Not built or smoke-tested on the Windows dev host**; release workflow defined for Linux runners |
-| Windows session lock/suspend | `platform/session_monitor.py` (WTS native filter + power broadcast) | hook handling tested in GUI with simulated events; real OS notification delivery not automated |
-| Linux session lock/suspend | `platform/session_monitor.py` (QtDBus ScreenSaver/logind) | **Unverified on the Windows dev host**; best-effort by design |
-| Autostart | `platform/autostart.py` (HKCU Run; XDG autostart) | settings toggle/preferences tested; real OS registration not end-to-end automated |
-| File permissions | `platform/permissions.py` (`0700`/`0600` on POSIX, user-profile ACLs on Windows) | exercised implicitly through temp data dirs; no dedicated permission test module |
-| Performance / KDF | `security/kdf.py`; `TaskRunner` in `ui/worker.py` | unit KDF parameter test; no automated latency benchmark in the suite |
+| Data dirs (Win/Linux) | `platform/paths.py::AppPaths.resolve` (`CIPHERNEST_DATA_DIR` override, `platformdirs`) | unit `test_platform_layer.py` (override/layout) and `test_database_lifecycle.py`; every integration/GUI test uses a temp data dir via `CIPHERNEST_DATA_DIR`/`AppPaths` |
+| Windows packaging | `packaging/windows/CipherNest.spec`, `installer.iss`, `version_info.txt`, `docs/WINDOWS_BUILD.md` | PyInstaller bundle built/smoke-tested; Inno Setup 6.7.4 compiled installer, silent per-user install/`--version`/GUI/uninstall smoke-tested; portable zip created, extracted, and smoke-tested on the dev host. All artifacts unsigned; `release.yml` not yet run on GitHub |
+| Linux packaging | `packaging/linux/CipherNest.spec`, `build_appimage.sh`, `build_flatpak.sh`, desktop/metainfo, Flatpak manifest, `docs/LINUX_BUILD.md` | **Not built or smoke-tested on the Windows dev host**; release workflow defined for Linux runners; shell scripts pass `shellcheck -x -S warning` and workflows pass `actionlint` locally |
+| Windows session lock/suspend | `platform/session_monitor.py` (WTS native filter + power broadcast) | unit `test_platform_layer.py` maps `WM_WTSSESSION_CHANGE`/`WM_POWERBROADCAST` via the real native filter (including the null-pointer guard) and covers register/unregister/idempotence/non-fatal failure with fakes; GUI hook handling uses simulated events; real OS notification delivery not automated |
+| Linux session lock/suspend | `platform/session_monitor.py` (QtDBus ScreenSaver/logind) | unit `test_platform_layer.py` exercises D-Bus signal wiring/disconnect/missing-bus through a fake bus; **real Linux D-Bus behavior unverified on the Windows dev host**; best-effort by design |
+| Autostart | `platform/autostart.py` (HKCU Run; XDG autostart) | unit `test_platform_layer.py` covers Windows registry and XDG desktop-file round-trip/error paths with fakes; settings toggle/preferences tested; real OS login-time autostart not exercised |
+| File permissions | `platform/permissions.py` (best-effort `0700`/`0600` via `os.chmod`; no Windows ACL hardening) | unit `test_logging_permissions.py` covers private dir/file creation, idempotence, and suppressed chmod errors; real enforcement on Windows is inherited ACLs and is documented as best-effort |
+| Performance / KDF | `security/kdf.py`; `TaskRunner` in `ui/worker.py` | unit KDF parameter test; `test_worker.py` exercises real threaded `TaskRunner`; no automated latency benchmark in the suite |
 | Accessibility | `ui/` accessible names, focus handling, text+color cues, token contrast in `ui/themes.py` | GUI tests interact via widgets/shortcuts; no automated contrast/scaling audit |
-| Offline operation | only `services/breach.py` imports network modules; all assets bundled; breach disabled by default | unit breach tests (`test_only_prefix_is_requested_over_https`, etc.); GUI breach-off test; code inspection |
-| Privacy | no telemetry/accounts; safe log calls (`utils/logging.py`); `security_events` event names/counts; local paths only; `.gitignore` vault/backup/export patterns | unit/integration/GUI secret-handling tests; no exhaustive log-content test or static network-import allowlist test |
+| Offline operation | only `services/breach.py` imports network modules; all assets bundled; breach disabled by default | `tests/security/test_offline_defaults.py` (socket/DNS/urllib blocked across full local lifecycle; opt-in request audit; raw sockets blocked in controller path); unit breach tests; GUI breach-off test |
+| Privacy | no telemetry/accounts; safe log calls (`utils/logging.py`); `security_events` event names/counts; local paths only; `.gitignore` vault/backup/export patterns | `tests/security/test_no_plaintext_leaks.py` scans logs/data/backups; `test_logging_permissions.py`; unit/integration/GUI secret-handling tests |
 
 ## 6. Verification Gaps (Tracked Honestly)
 
-- Inno Setup installer compilation and Linux package builds were not executed on the Windows
-  development host; they are defined in packaging files and in `.github/workflows/release.yml`.
-- No Hypothesis/property-based or fuzz test suite is present (despite `hypothesis` being a declared
-  dev dependency); security regressions are deterministic and distributed across the existing
-  suites.
-- No exhaustive plaintext scanner over WAL/journal/log files, no global socket-monkeypatch offline
-  test, and no dedicated log-file/permission test module.
-- No automated real-tray, real-OS-lock-hook, autostart-registration, DPI/contrast, or 5,000-record
-  performance benchmarks.
-- Worker-thread behavior is exercised through `synchronous_runner=True` in GUI tests; no test
-  drives the real threaded path end-to-end.
-- GitHub Actions workflows were authored and locally validated where possible (YAML structure, tool
-  invocations), but have not run on GitHub from this local repository.
+- Windows PyInstaller bundle, Inno Setup installer, and portable zip were built and smoke-tested on
+  the Windows development host. The GitHub Actions release workflow that automates the same steps
+  has not been executed on GitHub; Linux package builds (PyInstaller bundle/AppImage/tarball/Flatpak)
+  were not executed because no Linux environment is available here. The Flatpak path is not wired
+  into CI.
+- Automated real-OS verification gaps remain: real tray/menu interaction, real login-time autostart
+  registration, real OS session-lock/suspend delivery (Windows native filter mapping and Linux
+  D-Bus wiring are unit-tested with fakes; GUI hook handling uses simulated events), real Windows
+  ACL enforcement, contrast/DPI accessibility audits, clean-VM install verification, and a
+  5,000-record performance benchmark.
+- GUI tests run inline via `synchronous_runner=True`; `TaskRunner`'s threaded path is tested
+  separately in `tests/unit/test_worker.py` but not end-to-end through every GUI dialog.
+- CI/release workflows, Linux shell scripts, and YAML were statically checked locally
+  (`actionlint`, `shellcheck`, PyYAML parse) and pass, but GitHub-hosted runs remain unverified;
+  no remote is configured and `gh` is not authenticated.
+- Artifacts are unsigned (no code-signing certificate), live HIBP was not called in tests, and no
+  independent third-party security audit or reproducible-build attestation exists.
 
 See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the commands that were actually run and their
 results.

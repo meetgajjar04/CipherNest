@@ -43,7 +43,7 @@ CipherNest closes that gap with a packaged desktop application that:
 | O5 | Safe evolution | Versioned cryptographic formats, encrypted settings, schema migrations, KDF upgrades at unlock, and data-key rotation. |
 | O6 | Usable security | Clear UI, password hiding by default, explicit reveal/copy, auto-lock, clipboard clearing, accessible keyboard navigation. |
 | O7 | Offline by default | No network calls except an explicitly enabled, opt-in breach check that uses k-anonymity. |
-| O8 | Verifiable delivery | Automated unit, integration, and GUI tests (with security regressions distributed across them); linting, type checking, bandit, dependency audit, and packaging scripts. |
+| O8 | Verifiable delivery | Automated unit, integration, GUI, and dedicated security/property tests (including plaintext scans and offline enforcement); linting, type checking, bandit, dependency audit, and packaging scripts. |
 
 ## 4. Target Users
 
@@ -96,7 +96,7 @@ CipherNest closes that gap with a packaged desktop application that:
 | TOTP | Own RFC 6238 implementation over `hmac`/`hashlib` | Tiny, standard algorithm; validated against RFC test vectors. |
 | QR | `zxing-cpp` (QR decode); Qt `QImageReader`/`QImage` (image decode); `qrcode` (SVG render) | Offline QR handling; no Pillow dependency. |
 | Paths | `platformdirs` | Correct Windows/XDG data locations. |
-| Tests | pytest, pytest-qt, pytest-cov, pytest-timeout | Unit, integration, GUI, and coverage reporting (no property/fuzz suite yet; Hypothesis is an unused dev dependency). |
+| Tests | pytest, pytest-qt, pytest-cov, pytest-timeout, Hypothesis | Unit, integration, GUI, security/property, and coverage reporting (including `tests/security/` property and byte-level leak/offline suites). |
 | Quality | Ruff, mypy, Bandit, pip-audit, pre-commit | Style, typing, static security, dependency checks. |
 | Packaging | PyInstaller, Inno Setup (Windows), AppImage/Flatpak (Linux) | Installed desktop delivery without requiring Python. |
 

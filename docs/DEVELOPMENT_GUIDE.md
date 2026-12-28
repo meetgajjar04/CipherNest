@@ -27,8 +27,8 @@ python -m pip install -e ".[dev]"
 
 Extras:
 
-- `dev` — runtime dependencies plus pytest, pytest-qt, pytest-cov, pytest-timeout, hypothesis
-  (currently unused), ruff, mypy, bandit, pip-audit, pre-commit, PyInstaller.
+- `dev` — runtime dependencies plus pytest, pytest-qt, pytest-cov, pytest-timeout, hypothesis,
+  ruff, mypy, bandit, pip-audit, pre-commit, PyInstaller.
 - `build` — runtime dependencies plus PyInstaller only (used by CI packaging jobs).
 
 Optional: `pre-commit install` installs the hooks from `.pre-commit-config.yaml` (run from inside
@@ -195,8 +195,9 @@ Useful fixtures (`tests/conftest.py`):
   `locked_window`, `fresh_window`, `unlocked_window` cover the main states.
 
 See [TESTING_STRATEGY.md](TESTING_STRATEGY.md) for module-by-module coverage, GUI scenarios, and
-security coverage details. Note that the full suite is slow (about 16 minutes in the recorded
-Windows run) because real Argon2id/chunked crypto/backup and GUI flows are exercised.
+security coverage details. Note that the full suite is slow (roughly 15–19 minutes depending on
+machine load; the recorded Windows run took 18:35) because real Argon2id/chunked crypto/backup and
+GUI flows are exercised.
 
 ## 7. Quality gates
 
@@ -211,6 +212,11 @@ Windows run) because real Argon2id/chunked crypto/backup and GUI flows are exerc
 `pip-audit` is configured under `[tool.pip-audit]` in `pyproject.toml`. `--skip-editable` avoids
 auditing the local editable `ciphernest` project itself (it has no PyPI release to resolve); CI's
 `audit` job pins the same tool and audits the installed dependency set.
+
+Coverage is configured with `branch = true` and `fail_under = 80` under `[tool.coverage.report]`;
+running `pytest --cov=ciphernest` exits non-zero if total branch coverage drops below 80%.
+`tests/security/` contains Hypothesis property tests (`@given`), the plaintext non-disclosure scan,
+and the offline-default network audit; run them directly with `pytest tests/security -q`.
 
 ## 8. Packaging
 

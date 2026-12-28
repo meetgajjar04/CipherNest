@@ -1,6 +1,6 @@
 # CipherNest — Project Status
 
-Snapshot date: **2026-12-26** · Version: **1.0.0**
+Snapshot date: **2026-12-28** · Version: **1.0.0**
 
 This is the evidence-backed status of the repository. "Verified" means a command was run on the
 development machine and its observed result is recorded below. Design intent is documented in
@@ -13,23 +13,32 @@ limits are documented in [SECURITY_LIMITATIONS.md](SECURITY_LIMITATIONS.md) and
 | Area | Status | Evidence / notes |
 |------|--------|------------------|
 | Application source (backend, services, PySide6 UI, platform layer) | **Delivered** | `src/ciphernest/`; features listed in §5 |
-| Automated tests | **Pass** | 320 passed in 908.35 s (15:08), exit 0; 15 modules across unit/integration/GUI (§2) |
-| Coverage (branch, `--cov=ciphernest`) | **83% total; no enforced threshold** | 9,610 statements, 1,370 missed, 2,002 branches, 433 partial; notable gaps in §2.4 |
-| Ruff lint + format check | **Pass** | `All checks passed!`; `81 files already formatted` |
-| mypy | **Pass** | `Success: no issues found in 60 source files` |
+| Automated tests | **Pass** | 420 passed in 1115.26 s (0:18:35), exit 0; 25 modules across unit/integration/GUI/security (§2) |
+| Coverage (branch, `--cov=ciphernest`) | **Pass — 86.61% total, 80% enforced minimum** | 9,613 statements, 1,066 missed, 2,004 branches, 372 partial; 20 files at 100%; lowest modules in §2.3, manual/automation gaps in §2.4 |
+| Ruff lint + format check | **Pass** | `All checks passed!`; `91 files already formatted` (exit 0) |
+| mypy | **Pass** | `Success: no issues found in 60 source files` (exit 0) |
 | Bandit | **Pass** | exit 0, no findings; informational `# nosec` comment warnings only |
 | Dependency audit (`pip-audit`) | **Pass** | `No known vulnerabilities found` with plain `pip-audit` and with `--skip-editable` |
-| Pre-commit config validation | **Pass** | `pre-commit validate-config` exit 0 |
-| Generated assets | **Current/deterministic** | `scripts/generate_assets.py` exit 0; all 132 generated files unchanged (SHA-256 before/after identical) |
+| Pre-commit hooks | **Pass** | `pre-commit validate-config` exit 0; `pre-commit run --all-files` all hooks passed; pre-push unit + security hook passed |
+| Workflow / Linux script static checks | **Pass** | `actionlint` exit 0 on both workflows; `shellcheck -x -S warning` exit 0 on Linux build scripts and `AppRun`; PyYAML parse OK |
+| Generated assets | **Current/deterministic** | `scripts/generate_assets.py` exit 0; all 132 files hash-identical before/after |
 | Screenshots | **Captured** | 13 PNGs in `docs/screenshots/` from an isolated demo vault (`scripts/capture_screenshots.py`) |
-| Windows PyInstaller bundle | **Built + smoke-tested** | Clean 72 s rebuild exit 0; 335 files / 132,050,829 bytes; `--version` exit 0; GUI launched and closed cleanly (§4.1) |
-| Windows Inno Setup installer | **Defined, not compiled** | Inno Setup 6 not installed on the dev host; `packaging/windows/installer.iss` was reviewed but not compiled locally; `release.yml` compiles it on GitHub Actions |
-| Windows portable zip | **Defined in release workflow, not created locally** | `Compress-Archive` step exists only in `.github/workflows/release.yml` |
-| Linux PyInstaller bundle / AppImage / tarball | **Defined, not built** | Must be built on Linux; `packaging/linux/` scripts/spec + `release.yml` Linux job; not run on this Windows host |
-| Flatpak manifest and script | **Defined, unverified** | `packaging/linux/flatpak/` + `build_flatpak.sh`; not built or smoke-tested anywhere in this delivery |
-| GitHub Actions workflows | **Authored, not run remotely** | `.github/workflows/ci.yml`, `release.yml`; local repository has no GitHub run history |
+| Windows PyInstaller bundle | **Built + smoke-tested** | Clean rebuild exit 0; 258 files / 129,613,294 bytes; `CipherNest.exe` 6,797,344 bytes; `--version` exit 0; GUI launched and closed cleanly (§4.1) |
+| Windows Inno Setup installer | **Built + smoke-tested (unsigned)** | Inno Setup 6.7.4 compile exit 0; `CipherNest-1.0.0-Setup.exe` 37,376,537 bytes; silent per-user install, installed `--version`/GUI, silent uninstall all passed (§4.2) |
+| Windows portable zip | **Built + smoke-tested** | 53,198,671 bytes, 262 zip entries; extracted `--version` and GUI smoke exit 0; SHA-256 checksums written (§4.3) |
+| Linux PyInstaller bundle / AppImage / tarball | **Defined + statically checked, not built** | Must be built on Linux; `packaging/linux/` scripts/spec + `release.yml` Linux job; not run on this Windows host |
+| Flatpak manifest and script | **Defined, unverified** | `packaging/linux/flatpak/` + `build_flatpak.sh`; not built or smoke-tested, not wired into CI |
+| GitHub Actions workflows | **Authored + statically checked, not run remotely** | `.github/workflows/ci.yml`, `release.yml`; no remote/run history from this local repository |
 | Documentation, ADRs, policies, changelog | **Delivered** | `docs/`, `docs/adr/`, `README.md`, `SECURITY.md`, `CONTRIBUTING.md`, `CHANGELOG.md` |
 | Git history | **Local commits** | See `git log`; no remote configured/pushed |
+
+**Release readiness verdict:** The application source and its local Windows delivery path have
+passed every automated, static, and local packaging check available on this host. CipherNest is
+**not claimed as Production/Stable**: Linux artifacts have not been built or smoke-tested on Linux,
+GitHub Actions has not run, release artifacts are unsigned, real-OS integrations and
+accessibility/performance targets lack real-OS/benchmark verification, and no independent security
+audit or reproducible-build attestation exists. `pyproject.toml` therefore declares
+`Development Status :: 4 - Beta` until those external gates are closed.
 
 ## 2. Automated Tests and Coverage
 
@@ -41,19 +50,25 @@ Command (from the repository root, `QT_QPA_PLATFORM=offscreen`):
 .\.venv\Scripts\python.exe -m pytest tests -q --cov=ciphernest --cov-report=term-missing
 ```
 
-Result: **`320 passed in 908.35s (0:15:08)`**, exit code 0. This was the final product-code state
-(the later changes were documentation, packaging metadata, CI/pre-commit definitions, and the
-package-data pattern; no Python source under `src/` or `tests/` changed after this run except the
-About-label edit made before the run started).
+Result: 420 passed in 1115.26 s (0:18:35), exit code 0 (including the `fail_under = 80` coverage gate). This is the
+final product-code state, including the Windows session-filter null-pointer guard and all new
+unit/security tests.
 
-- 15 test modules, 250 test functions, **320 collected cases** (parametrization adds 70 cases).
-- By layer: **unit 160**, **integration 88**, **GUI 72** collected cases.
-- Full suite duration is ~15–16 minutes because real Argon2id (current and test configs), chunked
-  attachment/backup encryption, restore/rollback, and GUI flows are exercised. Individual GUI and
-  integration tests mostly use the injected fast KDF config (`8 MiB, t=1, p=1`); the production
-  KDF parameters (256 MiB, t=3, p=1) are asserted separately.
+- **25 test modules**, **329 test functions**, **420 collected cases** (parametrization adds cases).
+- By layer: **unit 236**, **integration 88**, **GUI 72**, **security 24** collected cases.
+- Full suite duration is roughly 15–19 minutes depending on machine load (the recorded run took
+  18:35) because real Argon2id (current and test configs), chunked attachment/backup encryption,
+  restore/rollback, and GUI flows are exercised. Most tests use the
+  injected fast KDF config (`8 MiB, t=1, p=1`); the production KDF parameters (256 MiB, t=3, p=1)
+  are asserted separately, and the end-to-end leak/offline tests also use production KDF wrappers.
 - Pytest markers configured: `gui`, `security`, `slow`; `pytest-qt` drives real `ApplicationWindow`
-  instances headlessly with `TaskRunner(synchronous_runner=True)`.
+  instances headlessly with `TaskRunner(synchronous_runner=True)`. The real threaded `TaskRunner`
+  path is covered separately in `tests/unit/test_worker.py`.
+- `tests/security/test_crypto_properties.py` runs Hypothesis `@given` properties (`max_examples=60`,
+  `deadline=None`) for AEAD/HKDF/canonical-JSON/key-wrapping/recovery-key/Base32/TOTP/generator
+  invariants. `tests/security/test_no_plaintext_leaks.py` scans every generated artifact for
+  plaintext. `tests/security/test_offline_defaults.py` blocks sockets/DNS/urllib for a full local
+  lifecycle and audits the opt-in HIBP request.
 
 ### 2.2 Collected cases per module
 
@@ -65,90 +80,101 @@ About-label edit made before the run started).
 | `tests/unit/test_generator_strength.py` | unit | 28 |
 | `tests/unit/test_audit_breach.py` | unit | 19 |
 | `tests/unit/test_clipboard_session.py` | unit | 15 |
+| `tests/unit/test_attachments.py` | unit | 12 |
+| `tests/unit/test_database_lifecycle.py` | unit | 14 |
+| `tests/unit/test_platform_layer.py` | unit | 12 |
+| `tests/unit/test_ui_format.py` | unit | 29 |
+| `tests/unit/test_worker.py` | unit | 5 |
+| `tests/unit/test_logging_permissions.py` | unit | 3 |
+| `tests/unit/test_version_consistency.py` | unit | 1 |
 | `tests/integration/test_backup_restore.py` | integration | 42 |
 | `tests/integration/test_vault_operations.py` | integration | 28 |
 | `tests/integration/test_auth_and_controller.py` | integration | 18 |
+| `tests/gui/test_auth_flow.py` | GUI | 10 |
+| `tests/gui/test_main.py` | GUI | 5 |
+| `tests/gui/test_pages_ui.py` | GUI | 12 |
 | `tests/gui/test_records_ui.py` | GUI | 17 |
 | `tests/gui/test_settings_backup_ui.py` | GUI | 14 |
 | `tests/gui/test_shell_navigation.py` | GUI | 14 |
-| `tests/gui/test_pages_ui.py` | GUI | 12 |
-| `tests/gui/test_auth_flow.py` | GUI | 10 |
-| `tests/gui/test_main.py` | GUI | 5 |
-| **Total** | | **320** |
+| `tests/security/test_crypto_properties.py` | security | 20 |
+| `tests/security/test_no_plaintext_leaks.py` | security | 1 |
+| `tests/security/test_offline_defaults.py` | security | 3 |
+| **Total** | | **420** |
 
 ### 2.3 Coverage summary
 
-`--cov=ciphernest` with branch coverage; `skip_covered=true` hides 15 fully covered files;
-`ui/themes.py`, `ui/icons.py`, and `main.py` are omitted by configuration in `pyproject.toml`.
-Overall: **83%** (9,610 statements, 1,370 missed; 2,002 branches, 433 partial).
+`--cov=ciphernest` with branch coverage; `skip_covered=true` hides fully covered files in the
+missing-line report; `ui/themes.py`, `ui/icons.py`, and `main.py` are omitted by configuration in
+`pyproject.toml`. Overall: **86.61%** (9,613 statements, 1,066 missed, 2,004 branches, 372 partial; 20 files at 100%).
 
-| Module(s) with lowest reported coverage | Cover | Notes / uncovered areas (from the missing-lines report) |
-|------------------------------------------|------:|---------------------------------------------------------|
-| `platform/autostart.py` | 0% | Entire OS autostart registration/removal module is unexecuted by tests |
-| `platform/qt_clipboard.py` | 33% | Real Qt clipboard backend not exercised; clipboard logic is tested through a fake backend |
-| `ui/format.py` | 53% | Several formatting helpers unexercised |
-| `platform/session_monitor.py` | 58% | Windows `WTS` filter / Linux D-Bus integration code largely unexecuted; hook handling is tested via simulated events |
-| `database/database.py` | 62% | Several error/recovery branches (corruption, busy, rollback) not hit |
-| `ui/app.py` | 69% | Tray/menu and several startup/close branches not exercised (GUI tests use `enable_tray=False`) |
-| `services/attachments.py` | 72% | Portions of attachment error/validation branches not hit |
-| `ui/worker.py` | 72% | Real threaded QThreadPool execution path is not driven by tests (`synchronous_runner=True`) |
-| `services/backup.py` | 79% | Restore failure/rollback branches (lines ~1150–1240) and archive edge branches partially uncovered |
-| `ui/dialogs.py` | 79% | Some dialog branches not exercised |
-| `ui/pages/settings.py` | 80% | Portions of settings/backup handlers not exercised |
-| `ui/pages/editor.py` | 80% | Portions of editor validation/QR flow not exercised |
-| `ui/pages/items.py` | 81% | Several detail-panel and delete/cancel branches not exercised |
-| `security/keys.py` | 83% | Several defensive/error branches not exercised |
-| `services/import_export.py` | 84% | Parts of CSV/JSON export error branches not exercised |
-| `services/settings.py` | 84% | Several load/save error branches not exercised |
-| `security/totp.py` | 84% | Portions of QR/URI error branches not exercised |
-| `ui/auth.py` (92%), `services/auth.py` (90%), `services/vault.py` (89%), `services/controller.py` (88%), `database/repositories.py` (88%), `security/kdf.py` (88%) | — | Remaining core modules have smaller uncovered branch/error paths |
+| Module | Coverage | Stmts | Missed | Branches | Partial |
+|--------|---------:|------:|-------:|---------:|--------:|
+| `src/ciphernest/ui/app.py` | 69% | 305 | 83 | 84 | 22 |
+| `src/ciphernest/utils/timeutil.py` | 76% | 19 | 4 | 2 | 1 |
+| `src/ciphernest/services/backup.py` | 79% | 874 | 160 | 280 | 75 |
+| `src/ciphernest/ui/dialogs.py` | 79% | 545 | 92 | 102 | 28 |
+| `src/ciphernest/ui/pages/editor.py` | 80% | 521 | 96 | 72 | 11 |
+| `src/ciphernest/ui/pages/settings.py` | 80% | 522 | 89 | 74 | 16 |
+| `src/ciphernest/ui/pages/items.py` | 81% | 829 | 123 | 188 | 38 |
+| `src/ciphernest/security/totp.py` | 84% | 184 | 23 | 68 | 15 |
+| `src/ciphernest/services/import_export.py` | 84% | 201 | 31 | 66 | 9 |
+| `src/ciphernest/services/settings.py` | 84% | 87 | 10 | 14 | 6 |
 
-Modules at or near full coverage include the models (`VaultRecord` 98%, `VaultSettings` 95%),
-`security/aead.py` 94%, `security/generator.py` 95%, `services/breach.py` 95%,
-`services/security_audit.py` 99% (the last three via unit tests; 15 files are at 100%).
-Coverage is reported for transparency; there is no enforced threshold.
+The table lists the 10 modules below 85%; 29 other reported modules are at 85% or higher, and 20 files are at 100% and hidden by `skip_covered = true`. The lowest module is `ui/app.py` (69%), whose uncovered lines are mostly tray/window-lifecycle branches that offscreen tests do not exercise. Run `coverage report -m --no-skip-covered` for every file.
+
+Coverage now has a hard gate: `[tool.coverage.report] fail_under = 80` in `pyproject.toml`, so a
+coverage-enabled pytest run exits non-zero below 80%.
 
 ### 2.4 Test gaps (not covered by automation)
 
-- **No Hypothesis property-based or fuzz tests.** `hypothesis` is a declared dev dependency, but
-  no test uses `@given`; there is no `tests/security/` directory (security regressions are
-  distributed across the unit, integration, and GUI suites).
-- **No exhaustive plaintext scan.** Plaintext-marker assertions exist for attachment bytes
-  (`tests/gui/test_records_ui.py`) and manual `.cnbak` archive bytes
-  (`tests/gui/test_settings_backup_ui.py`) plus generic credential/tamper tests, but no test walks
-  every WAL/SHM/journal/log file for every field type.
-- **No socket-level offline proof.** Breach-check protocol tests verify prefix-only HTTPS requests
-  and opt-in gating; there is no global socket monkeypatch suite proving unrelated flows never
-  open a socket (offline behavior is structurally confined to `services/breach.py`).
-- **No live HIBP calls** in tests; HTTP is faked/monkeypatched.
-- **GUI worker path:** `TaskRunner(synchronous_runner=True)` runs submissions inline; the real
-  `QThreadPool` hand-off is not exercised end-to-end.
-- **Tray:** GUI tests construct windows with `enable_tray=False`; real tray icon/menu behavior is
+- **Real-OS integration:** Windows session-lock/suspend delivery (the native filter mapping,
+  `SessionMonitor` registration, Linux D-Bus signal wiring, and autostart registry/XDG round-trips
+  are unit-tested with synthetic messages/fakes), real login-time autostart, Linux D-Bus/XDG runtime
+  behavior, and real Windows ACL enforcement beyond best-effort `os.chmod`. GUI tests simulate lock
+  hooks with `enable_tray=False`.
+- **Tray:** GUI tests construct windows with `enable_tray=False`; real tray icon/menu interaction is
   not automated.
-- **OS integration:** Windows session-lock/suspend delivery, Linux D-Bus ScreenSaver/logind hooks,
-  and real autostart registry/XDG registration are not tested against the real OS; hook handling
-  is tested with simulated events, and `platform/autostart.py` has 0% coverage.
-- **No dedicated file-permission test module, contrast/DPI accessibility audit, or 5,000-record
-  performance benchmark.**
-- **Packaging and CI:** no automated test builds/installs the Inno Setup installer or Linux
-  packages locally, and GitHub Actions workflows have not run from this local repository.
+- **GUI worker path:** GUI tests run submissions inline with `TaskRunner(synchronous_runner=True)`;
+  the real `QThreadPool` hand-off and UI-thread callbacks are tested in `tests/unit/test_worker.py`
+  but not end-to-end through every GUI dialog.
+- **Clean-VM verification:** installer install/launch/uninstall was smoke-tested in an isolated
+  temp directory on the development host, not in a fresh Windows VM or on another machine.
+- **No contrast/DPI accessibility audit or 5,000-record performance benchmark.**
+- **Linux packages and hosted CI:** no Linux bundle/AppImage/tarball/Flatpak was built or run here;
+  Flatpak is not wired into CI; GitHub Actions workflows have not run from this local repository
+  (only static validation with `actionlint`, `shellcheck`, PyYAML, and local script checks).
+- **No live HIBP calls in automated tests** (all HTTP is faked). A manual live probe on 2026-12-26
+  called `BreachChecker(timeout=15.0).count_for_password("password")` and returned `52,373,976`
+  (exit 0), exercising only the 5-character SHA-1 prefix request against the real service.
+- **Fuzzing scope:** Hypothesis property suites cover crypto/encoding/key-wrap/TOTP/generator
+  invariants; there is no general mutation fuzzer for backup/attachment container parsers.
+- **Release trust:** artifacts are unsigned; no code-signing verification, clean-VM test,
+  independent security audit, reproducible-build attestation, or auto-update exists.
 
 ## 3. Quality, Security, and Dependency Gates
 
 | Command | Observed result |
 |---------|-----------------|
 | `.\.venv\Scripts\ruff.exe check src tests scripts` | `All checks passed!` (exit 0) |
-| `.\.venv\Scripts\ruff.exe format --check src tests scripts` | `81 files already formatted` (exit 0) |
+| `.\.venv\Scripts\ruff.exe format --check src tests scripts` | `91 files already formatted` (exit 0) |
 | `.\.venv\Scripts\python.exe -m mypy src\ciphernest` | `Success: no issues found in 60 source files` (exit 0) |
-| `.\.venv\Scripts\bandit.exe -c pyproject.toml -r src -q` | exit 0; no findings; emits informational warnings about `# nosec` comments in reviewed UI text (not failures) |
-| `.\.venv\Scripts\pip-audit.exe` | `No known vulnerabilities found`; `ciphernest` (editable/local) is listed as not on PyPI and skipped (exit 0) |
+| `.\.venv\Scripts\bandit.exe -c pyproject.toml -r src -q` | exit 0; no findings; informational warnings about `# nosec` comments in reviewed UI text only |
+| `.\.venv\Scripts\pip-audit.exe` | `No known vulnerabilities found`; local `ciphernest` 1.0.0 is not on PyPI and could not be audited (exit 0) |
 | `.\.venv\Scripts\pip-audit.exe --skip-editable` | `No known vulnerabilities found`; editable `ciphernest` skipped (exit 0) |
 | `.\.venv\Scripts\pre-commit.exe validate-config .pre-commit-config.yaml` | exit 0 |
+| `.\.venv\Scripts\pre-commit.exe run --all-files --show-diff-on-failure` | exit 0; every hook passed (trailing whitespace, EOF, YAML, TOML, JSON, merge conflicts, large files, private key, Ruff, Ruff format, mypy; `check json` skipped no files) |
+| `.\.venv\Scripts\pre-commit.exe run pytest-unit-security --hook-stage pre-push --all-files` | exit 0; pre-push unit + security hook passed |
+| `.\.venv\Scripts\python.exe -m pytest tests -q --cov=ciphernest --cov-report=term-missing` | 420 passed in 1115.26 s (0:18:35), exit 0 including coverage gate |
 | `.\.venv\Scripts\python.exe scripts\generate_assets.py` | exit 0; 132 files in `assets/`, `src/ciphernest/assets/`, `packaging/linux/icons/` hash-identical before/after |
+| `actionlint .github/workflows/ci.yml .github/workflows/release.yml` | exit 0 (actionlint 1.7.12) |
+| `shellcheck -x -S warning packaging/linux/build_appimage.sh packaging/linux/build_flatpak.sh` and `shellcheck -s sh packaging/linux/AppRun` | exit 0 (shellcheck 0.10.0) |
+| PyYAML `safe_load` on both workflow files | exit 0 (`yaml_parse_ok`) |
 
-`pip-audit` depends on live vulnerability data and the environment's pinned dependency set at the
-time it runs; re-run it for each release. Bandit warnings above are comments such as
-`# nosec B105` explaining non-secret UI labels; no test failed.
+`pip-audit` depends on live vulnerability data and the environment's installed dependency set at
+the time it runs; re-run it for each release. Bandit warnings above are comments such as
+`# nosec B105` explaining non-secret UI labels; no test failed. `actionlint` and `shellcheck` were
+downloaded to the approved temporary tools directory for local static validation; they are not
+project dependencies.
 
 ## 4. Platform and Packaging Status
 
@@ -156,66 +182,128 @@ time it runs; re-run it for each release. Bandit warnings above are comments suc
 
 - Build command (equivalent to CI `package-windows` and `release.yml`):
   `.\.venv\Scripts\pyinstaller.exe --noconfirm --clean --distpath dist --workpath build\pyinstaller packaging\windows\CipherNest.spec`
-- Result: **exit 0**, log ended `Build complete!`; bundle at `dist\CipherNest\` with **335 files,
-  132,050,829 bytes** (`CipherNest.exe` 8,208,831 bytes). The final rebuild took ~72 s.
-- `--version` smoke test: `Start-Process ... -ArgumentList "--version" -Wait` → **exit 0**, stdout
-  `CipherNest 1.0.0`, empty stderr (no display/Qt required).
-- GUI launch smoke test against an isolated `CIPHERNEST_DATA_DIR` under
-  `%TEMP%\opencode\ciphernest-exe-smoke`:
-  - process stayed alive, top-level window title `CipherNest` appeared, process reported responding;
-  - data directory initialized with `attachments/`, `backups/`, `logs/`, `ciphernest.lock`,
-    `vault.sqlite3` (+ `-wal`/`-shm`), `logs/ciphernest.log`;
+- Result: **exit 0**, log ended `Build complete!`; bundle at `dist\CipherNest\` with **258 files,
+  129,613,294 bytes** (`CipherNest.exe` 6,797,344 bytes).
+- `packaging/windows/CipherNest.spec` excludes `tkinter`, `unittest`, `pydoc`, `pydoc_data`, and the
+  dev/test-only packages that PyInstaller otherwise discovers through pydantic's optional plugin
+  imports (`mypy`, `mypy_extensions`, `librt`, `tomli`, `pydantic.mypy`, `pydantic.v1`, `hypothesis`,
+  its pytest plugins, `pytest`, `_pytest`, `pluggy`, `iniconfig`, `sortedcontainers`). This trimmed
+  the bundle from 335 files / 132,050,829 bytes to 258 files / 129,613,294 bytes; the resulting
+  `_internal` contains only runtime packages (`_argon2_cffi_bindings`, `argon2_cffi` dist-info,
+  `ciphernest`, `cryptography` + dist-info, `pydantic_core`, `pydantic` dist-info, `PySide6`,
+  `shiboken6`).
+- `--version` smoke test (stdout redirected to file): **exit 0**, stdout `CipherNest 1.0.0`, empty
+  error output (no display/Qt required).
+- GUI launch smoke test against an isolated `CIPHERNEST_DATA_DIR` under a throwaway temp directory:
+  - process stayed alive, top-level window title `CipherNest` appeared;
+  - data directory initialized with `attachments/`, `backups/`, `logs/`, `vault.sqlite3`, and
+    `logs\ciphernest.log`;
   - log recorded `CipherNest controller started.` and, after `CloseMainWindow()`,
     `CipherNest controller stopped.`;
   - process exited cleanly with **exit code 0**; no CipherNest process remained; smoke directory
     removed afterward.
-- The bundle was built with PyInstaller 6.22.3 on Python 3.12.4, Windows 11 Pro x64. It is
-  unsigned; SmartScreen/Unknown Publisher warnings are expected.
+- Built with PyInstaller 6.22.3 on Python 3.12.4, Windows 11 Pro x64. It is **unsigned**;
+  SmartScreen/Unknown Publisher warnings are expected.
 
-### 4.2 Windows installer — defined, not compiled
+### 4.2 Windows installer — built and smoke-tested (unsigned)
 
-- `packaging/windows/installer.iss` (Inno Setup 6, per-user `PrivilegesRequired=lowest`, x64,
-  Start-menu entry, optional desktop shortcut, launch option, LZMA2/ultra64) is present and was
-  reviewed against the PyInstaller output layout.
-- **Not compiled locally** because Inno Setup 6 (`ISCC.exe`) is not installed on the development
-  machine. `dist\installer\CipherNest-1.0.0-Setup.exe` does not exist.
-- `.github/workflows/release.yml` installs Inno Setup via `choco install innosetup -y` if needed,
-  compiles `installer.iss`, builds the portable zip
-  (`dist\CipherNest-1.0.0-windows-x64-portable.zip`), and publishes release assets on `v*` tags.
-  That workflow has not been run from this local repository.
+- Inno Setup 6.7.4 was installed per-user at
+  `%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe`.
+- Compile command: `& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" "packaging\windows\installer.iss"`
+  → **exit 0**, log ended `Successful compile (39.718 sec). Resulting Setup program filename is:
+  ...dist\installer\CipherNest-1.0.0-Setup.exe`.
+- Output: `dist\installer\CipherNest-1.0.0-Setup.exe`, **37,376,537 bytes**.
+- `packaging/windows/installer.iss` properties: Inno Setup 6, per-user `PrivilegesRequired=lowest`,
+  x64-compatible only, default directory `{autopf}\CipherNest`, MIT `LICENSE`, optional unchecked
+  desktop shortcut, Start-menu entry, optional post-install launch (`skipifsilent`), LZMA2/ultra64,
+  `MinVersion=10.0`, `CloseApplications=yes`, `RestartApplications=no`. **No `AppMutex`**: the
+  application's single-instance guard is a per-data-directory `QLockFile` (`ciphernest.lock`), not a
+  global mutex, so Restart Manager handles closing the installed copy during upgrades while
+  isolated data directories remain independently usable.
+- Silent smoke test in a throwaway temp directory (isolated `CIPHERNEST_DATA_DIR`):
+  - `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER /NOICONS /DIR=<temp>` → **exit 0**;
+    **260 installed files, 134,098,565 bytes**; uninstaller present; uninstall registry key created
+    (`DisplayName=CipherNest`, `DisplayVersion=1.0.0`); Start-menu shortcut created by the installer
+    (as observed even with `/NOICONS`).
+  - Installed `CipherNest.exe --version` → **exit 0**, output `CipherNest 1.0.0`.
+  - Installed GUI launched with isolated data dir: window title `CipherNest`, stayed alive, data
+    directory initialized (`attachments/`, `backups/`, `logs/`, `vault.sqlite3`,
+    `logs\ciphernest.log`), closed via `CloseMainWindow()` with **exit 0**.
+  - Silent uninstall (`unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`) → **exit 0**; install
+    directory, uninstall registry key, and Start-menu shortcut removed; isolated user data
+    preserved; no leftover `CipherNest` process; temp smoke directory removed.
+- The uninstaller deliberately **leaves vault data** in `%LOCALAPPDATA%\CipherNest` (or the
+  configured `CIPHERNEST_DATA_DIR`).
+- `.github/workflows/release.yml` automates the same compile on `windows-latest` (locating `ISCC.exe`
+  in Program Files (x86), Program Files, or the per-user Programs directory and installing Inno
+  Setup via Chocolatey only if missing), but that workflow has not run on GitHub from this local
+  repository. Artifacts are unsigned.
 
-### 4.3 Linux bundle, AppImage, tarball, Flatpak — defined, not built
+### 4.3 Windows portable zip — built and smoke-tested
+
+- `Compress-Archive -Path "dist\CipherNest\*" -DestinationPath "dist\CipherNest-1.0.0-windows-x64-portable.zip"`
+  produced **53,198,671 bytes**, 262 ZIP entries (including directory entries), with `CipherNest.exe`
+  at the archive root.
+- Extracted with `Expand-Archive` to a throwaway temp directory: extracted `CipherNest.exe --version`
+  → **exit 0**, `CipherNest 1.0.0`; GUI launched with isolated `CIPHERNEST_DATA_DIR` showed window
+  title `CipherNest`, stayed alive, and exited **0** on `CloseMainWindow()`; no leftover process.
+- `dist\SHA256SUMS-windows-x64.txt` was written for the local build:
+
+```text
+7c41b487717f391a3941066f20391e96d91b9845381e93130c548239cd1cf6c0  CipherNest-1.0.0-Setup.exe
+c4d01c8bc624b01d089e91f83ad6976223cc3e44718d9da579614d6c1b0578b4  CipherNest-1.0.0-windows-x64-portable.zip
+eb55cfeb41e5e191dda108f30cc520be2f5b8e72e114bcc021ab74bebd4e5b50  CipherNest.exe
+```
+
+These hashes identify the local unsigned development build; CI rebuilds produce new hashes and
+write their own checksum file via `release.yml`.
+
+### 4.4 Linux bundle, AppImage, tarball, Flatpak — defined and statically checked, not built
 
 - Linux build definitions exist: `packaging/linux/CipherNest.spec`, `build_appimage.sh`,
   `build_flatpak.sh`, `AppRun`, desktop/metainfo files, hicolor icons, and the Flatpak manifest
   `packaging/linux/flatpak/org.ciphernest.CipherNest.yml`.
 - **None were built or smoke-tested** in this delivery because the verification host is Windows.
   No Linux artifacts exist in `dist/`.
-- `.github/workflows/release.yml` (Linux job on `ubuntu-22.04`) installs Qt runtime libraries and
-  `appimagetool`, runs `build_appimage.sh`, creates the portable tarball, checks that the frozen
-  executable is executable and the AppImage exists, and uploads/attaches artifacts. Flatpak is not
-  part of that workflow.
+- Static validation: `shellcheck 0.10.0` passes on `build_appimage.sh`, `build_flatpak.sh`
+  (`-x -S warning`), and `AppRun` (`-s sh`); `actionlint 1.7.12` passes on both workflows; workflow
+  YAML parses. Fixes made: `build_appimage.sh` now exports `ARCH` (so `appimagetool` and the output
+  filename see the same value instead of shellcheck SC2097/SC2098), and `build_flatpak.sh` no longer
+  defines an unused `REQUIREMENTS` variable (SC2034).
+- `.github/workflows/release.yml` (Linux job on `ubuntu-22.04`) reads/validates the project version,
+  installs Qt runtime libraries and `appimagetool`, runs `VERSION="$APP_VERSION" bash
+  packaging/linux/build_appimage.sh`, creates the versioned portable tarball, checks that the frozen
+  executable is executable and the AppImage exists, writes `SHA256SUMS-*.txt` for the platform, and
+  uploads/attaches artifacts. Flatpak is not part of that workflow.
 - Linux runtime behavior (Qt libraries, D-Bus ScreenSaver/logind hooks, XDG autostart, tray host
-  support, private file modes) is untested on Linux here; see [LINUX_BUILD.md](LINUX_BUILD.md)
-  and [SECURITY_LIMITATIONS.md](SECURITY_LIMITATIONS.md) §11.
+  support, private file modes) is untested on Linux here; the Python adapters are unit-tested with
+  fakes in `tests/unit/test_platform_layer.py`; see [LINUX_BUILD.md](LINUX_BUILD.md) and
+  [SECURITY_LIMITATIONS.md](SECURITY_LIMITATIONS.md) §11.
 
-### 4.4 Packaging metadata and CI definitions
+### 4.5 Packaging metadata and CI definitions
 
 - `pyproject.toml`: setuptools src-layout, console script `ciphernest = "ciphernest.main:main"`,
   runtime dependencies (PySide6-Essentials, argon2-cffi, cryptography, pydantic, platformdirs,
   zxing-cpp, qrcode, zxcvbn), `dev` and `build` extras, tool configs for pytest/coverage/Ruff/
-  mypy/Bandit/pip-audit. Package data includes `assets/*.txt`, `assets/icons/*.svg`,
-  `assets/branding/*.svg`, and `py.typed`.
+  mypy/Bandit/pip-audit. Classifier is `Development Status :: 4 - Beta`;
+  `[tool.coverage.report] fail_under = 80`. Package data includes `assets/*.txt`,
+  `assets/icons/*.svg`, `assets/branding/*.svg`, and `py.typed`.
 - `.github/workflows/ci.yml`: `quality` (Windows + Ubuntu: Ruff, mypy, Bandit, pytest with
-  coverage), `audit` (`pip-audit`), `package-windows` (asset diff check, PyInstaller bundle,
-  `--version` smoke check, artifact upload).
-- `.github/workflows/release.yml`: `windows` installer/portable/release-asset job and `linux`
-  AppImage/tarball/release-asset job triggered by `v*` tags or manual dispatch.
+  branch-coverage gate), `audit` (`pip-audit`), `package-windows` (asset diff check, PyInstaller
+  bundle, `--version` exit-code + stdout version check, artifact upload).
+- `.github/workflows/release.yml`: `windows` job (version/tag consistency,
+  bundle + `--version` smoke, Inno Setup discovery/compile, portable zip, `SHA256SUMS-*.txt` platform
+  checksum file, artifact upload, release attachment on `v*` tags) and `linux` job (version/tag
+  consistency, AppImage + tarball + layout checks + `SHA256SUMS-*.txt`, artifact upload, release
+  attachment on `v*` tags), triggered by `v*` tags or manual dispatch.
 - `.pre-commit-config.yaml`: whitespace/EOF/YAML/TOML/JSON checks, large-file and private-key
-  detection, Ruff lint/format, local mypy (`python -m mypy src/ciphernest`), and a pre-push unit
-  test hook (`python -m pytest -q tests/unit`). Config validated with `pre-commit validate-config`.
-- Workflows were not executed on GitHub from this local repository; treat first-run CI results as
-  the remaining verification step for CI definitions.
+  detection, Ruff lint/format, local mypy (`python -m mypy src/ciphernest`), and a pre-push hook
+  running `python -m pytest -q tests/unit tests/security`. Config validated and all hooks passed
+  locally.
+- Workflows were **not executed on GitHub** from this local repository (no remote configured; `gh`
+  not authenticated); statically they pass `actionlint`, `shellcheck` (for embedded scripts), and
+  YAML parsing. Treat the first GitHub Actions run as the remaining verification step for CI
+  definitions.
 
 ## 5. Feature Implementation Status
 
@@ -227,23 +315,26 @@ tests in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Summary by area:
 | First-run setup with recovery-key acknowledgement, password policy | **Implemented + tested** | Integration + GUI; no vault data written before acknowledgement (unit/integration/GUI flow tests) |
 | Master-password unlock, recovery-key unlock, throttling, generic errors | **Implemented + tested** | Throttle is in-memory only by design (ADR 0007) |
 | Password change, recovery regeneration, recovery-key reset, KDF upgrade on unlock | **Implemented + tested** | Integration tests cover credential lifecycle; GUI dialog tests |
-| Data-key rotation re-encrypting records + attachments | **Implemented + tested** | Integration + GUI; password re-auth required; old keys pruned when unreferenced |
-| Manual lock, idle auto-lock, session timeout, clipboard auto-clear | **Implemented + tested** | Unit + GUI; clipboard clear checks equality, fake clipboard backend in tests |
-| OS session-lock / suspend hooks | **Implemented; simulated-event tests only** | Windows WTS/power hooks and Linux D-Bus paths are best-effort; real OS delivery and Linux paths unverified (`session_monitor.py` 58% coverage) |
+| Data-key rotation re-encrypting records + attachments | **Implemented + tested** | Integration + GUI + unit rotation tests; password re-auth required; old keys pruned when unreferenced |
+| Manual lock, idle auto-lock, session timeout, clipboard auto-clear | **Implemented + tested** | Unit + GUI; clipboard clear checks equality, fake clipboard in GUI tests, offscreen Qt clipboard backend unit-tested |
+| OS session-lock / suspend hooks | **Implemented; adapter/simulated tests only** | Windows WTS/power native filter mapping, monitor registration, and Linux D-Bus signal wiring unit-tested with fakes; GUI hook handling simulated; real OS delivery and Linux runtime unverified |
 | Vault records: login, note, card, identity, TOTP, custom | **Implemented + tested** | Pydantic validation, unit/integration/GUI CRUD; encrypted payloads |
 | Favorites, tags, custom fields, TOTP embedded in items, duplicate hints | **Implemented + tested** | Unit + integration + GUI |
 | In-memory search and scope/type filters | **Implemented + tested** | Integration + GUI; filters run on decrypted cached records |
-| Password/passphrase generator + strength feedback | **Implemented + tested** | Unit + GUI; uses `secrets`; bundled EFF wordlist |
+| Password/passphrase generator + strength feedback | **Implemented + tested** | Unit + Hypothesis property tests + GUI; uses `secrets`; bundled EFF wordlist |
 | Security Center local audit (weak/reused/old/duplicate, score, recommendations) | **Implemented + tested** | Unit + GUI |
-| Optional HIBP k-anonymity breach check (off by default) | **Implemented + tested with fakes** | Prefix-only HTTPS protocol tests + GUI opt-in tests; real HIBP not contacted in tests |
-| Authenticator/TOTP codes, countdown, guarded copy, QR display + QR image import | **Implemented + tested** | RFC 6238 vectors, `otpauth://` validation, QR SVG render + PNG decode, malformed/oversized inputs |
-| Encrypted chunked attachments (add/export/delete, limits, traversal defenses) | **Implemented + tested** | Integration + GUI; 72% module coverage, some error branches untested; no orphan cleanup by design |
-| Manual encrypted backups (`.cnbak`), verify, restore | **Implemented + tested** | Integration (42 cases in backup/restore module) + GUI; some restore failure branches uncovered (79%) |
+| Optional HIBP k-anonymity breach check (off by default) | **Implemented + tested with fakes; live probe passed** | Prefix-only HTTPS protocol/property tests + socket-blocked opt-in tests + GUI opt-in tests; manual live probe returned a count; automated suite never contacts HIBP |
+| Authenticator/TOTP codes, countdown, guarded copy, QR display + QR image import | **Implemented + tested** | RFC 6238 vectors + Hypothesis TOTP properties, `otpauth://` validation, QR SVG render + PNG decode, malformed/oversized inputs |
+| Encrypted chunked attachments (add/export/delete, limits, traversal defenses) | **Implemented + tested** | Unit `test_attachments.py` (header, chunking, tamper, rollback, rotation, copy/remove), integration, GUI; no orphan cleanup by design |
+| Manual encrypted backups (`.cnbak`), verify, restore | **Implemented + tested** | Integration (42 backup/restore cases) + GUI + E2E plaintext scan; some restore failure branches remain uncovered |
 | Automatic snapshots (`.cnauto`), due check, rotation, snapshot on lock | **Implemented + tested** | Integration + GUI; auto timestamp state tested with injected clocks |
 | Restore validation, staging, rollback, interrupted-restore crash recovery | **Implemented + tested** | Integration tests include tampered archives, traversal/symlink/extra members, interrupted journal recovery, rollback; GUI locked restore/cancel flow |
 | CSV import and re-authenticated warned plaintext CSV/JSON exports | **Implemented + tested** | Unit + integration + GUI; formula escaping, bounds, atomic writes |
 | Encrypted vault settings + plaintext UI preferences | **Implemented + tested** | Integration + unit + GUI |
-| Themes (dark/light/system), tray, autostart, single-instance lock | **Partial verification** | Theme rebuild/preferences and single-instance behavior tested; tray menus not automated (`enable_tray=False`); autostart OS registration untested (`autostart.py` 0%) |
+| Database lifecycle, PRAGMAs, forward-only migrations, transactions, corruption handling | **Implemented + tested** | `tests/unit/test_database_lifecycle.py` covers open/close, schema version, migration rollback, inconsistent history, newer-schema rejection, transaction/COMMIT failure paths, checkpoint modes, integrity check, backup, corruption |
+| Themes (dark/light/system), tray, autostart, single-instance lock | **Partial verification** | Theme rebuild/preferences and single-instance tested; tray menus not automated (`enable_tray=False`); autostart registry/XDG logic unit-tested with fakes, real login-time autostart untested |
+| Reusable background worker (`TaskRunner`) | **Implemented + tested** | GUI flows inline (`synchronous_runner=True`); `tests/unit/test_worker.py` exercises real `QThreadPool` off-UI-thread work and UI-thread callbacks |
+| Logging and private file permissions | **Implemented + tested (best-effort FS modes)** | `tests/unit/test_logging_permissions.py` covers rotating private log handler and private dir/file helpers; full data-dir/log scan in `tests/security/test_no_plaintext_leaks.py`; Windows ACL hardening not claimed |
 | Security event log (500 newest) | **Implemented + tested** | Event types/metadata documented in [SECURITY_ARCHITECTURE.md](SECURITY_ARCHITECTURE.md) |
 
 ## 6. Not Implemented or Out of Scope for 1.0.0
@@ -256,16 +347,20 @@ These items are **not** present or **not verified** and must not be described as
   security audit, and a bug bounty. See [ROADMAP.md](ROADMAP.md) for planned releases.
 - A `--data-dir` CLI flag (does not exist). Use the `CIPHERNEST_DATA_DIR` environment variable to
   point at another data directory. The closed CLI is `--version` and `--minimized`.
-- Hypothesis property-based/fuzz suites and any tests beyond the 15 modules listed in §2.
-- Exhaustive plaintext scanning of every WAL/journal/log path, global socket-offline enforcement
-  tests, a dedicated log/permission test module, real-OS session/tray/autostart automation, and
-  contrast/DPI accessibility audits.
-- Compiled Windows installer (Inno Setup unavailable on this host), portable zip produced locally,
-  built or smoke-tested Linux bundle/AppImage/tarball, and a built Flatpak.
+- Linux PyInstaller bundle, AppImage, tarball, and Flatpak builds/smoke tests (must run on Linux);
+  green GitHub Actions runs; clean-VM installer/upgrade verification.
+- Real-OS automation of tray menus, login-time autostart, session-lock/suspend notification
+  delivery, Linux D-Bus/XDG runtime behavior, real Windows ACL hardening, contrast/DPI accessibility
+  audits, and a 5,000-record performance benchmark.
+- A general mutation fuzzer for backup/attachment container parsers (Hypothesis property suites
+  cover crypto/encoding/key-wrapping/TOTP/generator invariants, not arbitrary parser mutations).
+- Automated live HIBP tests (all tests use fakes; one manual live probe is recorded in §2.4).
 - Automatic cleanup of orphan `.cnatt` files (deleting a record/attachment removes known blobs;
   orphaned files are ignored by design and not garbage-collected).
-- Live HIBP tests (all breach tests use fakes/monkeypatched responses) and real network testing of
-  the opt-in breach check.
+- Code-signed release artifacts (Windows installer/executable remain unsigned, so SmartScreen /
+  Unknown Publisher warnings apply).
+- Independent third-party security audit, reproducible-build attestation, and guaranteed release
+  publishing automation executed on GitHub.
 
 ## 7. Security Posture and Limitations (Short Form)
 
@@ -296,10 +391,13 @@ These items are **not** present or **not verified** and must not be described as
 - **Plaintext by explicit user action:** exports (CSV/JSON) and exported attachments are written
   in plaintext after re-authentication/warning; OS clipboard content and screenshot/screen-capture
   tools are outside the app's control.
+- **Permissions:** `platform/permissions.py` applies `0700`/`0600` via best-effort `os.chmod`
+  (errors suppressed). Windows security relies on inherited user-profile ACLs; no ACL hardening is
+  implemented or claimed.
 - **Supply chain / release:** unsigned artifacts, no independent audit, no SBOM/signing policy in
   1.0.0; `pip-audit` reflects the environment at run time.
 - **Platform:** no security claims are made about the untested Linux runtime/build paths beyond the
-  shared Python code exercised on Windows.
+  shared Python code exercised on Windows and adapter-level fake tests.
 
 Full details and mitigations: [SECURITY_ARCHITECTURE.md](SECURITY_ARCHITECTURE.md),
 [THREAT_MODEL.md](THREAT_MODEL.md), [SECURITY_LIMITATIONS.md](SECURITY_LIMITATIONS.md),
@@ -324,8 +422,10 @@ Full details and mitigations: [SECURITY_ARCHITECTURE.md](SECURITY_ARCHITECTURE.m
   `scripts/capture_screenshots.py` against a throwaway demo vault with fabricated data.
 - Generated assets: 132 files across `assets/` (branding PNG/SVG/ICO), `src/ciphernest/assets/`
   (icons, branding SVG, EFF wordlist + license), and `packaging/linux/icons/` (hicolor PNGs).
-- Git: local commits on the working branch; build outputs (`build/`, `dist/`), `.venv/`, caches,
-  and any vault/backup/export files are ignored.
+- Tests: 25 modules / 329 test functions / 420 collected cases under `tests/unit`,
+  `tests/integration`, `tests/gui`, and `tests/security`.
+- Git: local commits on `main`; build outputs (`build/`, `dist/`), `.venv/`, caches, `.coverage`,
+  `.hypothesis/`, and any vault/backup/export files are ignored.
 
 ## 9. How to Reproduce the Checks
 
@@ -339,17 +439,38 @@ python -m venv .venv
 
 $env:QT_QPA_PLATFORM = "offscreen"
 .\.venv\Scripts\python.exe -m pytest tests -q --cov=ciphernest --cov-report=term-missing
+.\.venv\Scripts\python.exe -m pytest tests/security -q
 
 .\.venv\Scripts\ruff.exe check src tests scripts
 .\.venv\Scripts\ruff.exe format --check src tests scripts
 .\.venv\Scripts\python.exe -m mypy src\ciphernest
-.\.venv\Scripts\bandit.exe -c pyproject.toml -r src -q
+.\.venv\Scripts\bandit.exe -c pyproject.toml -r src
 .\.venv\Scripts\pip-audit.exe --skip-editable
+.\.venv\Scripts\pre-commit.exe validate-config .pre-commit-config.yaml
+.\.venv\Scripts\pre-commit.exe run --all-files
 
 .\.venv\Scripts\python.exe scripts\generate_assets.py
+
+# Windows bundle + version smoke (stdout redirected because the exe is windowed)
 .\.venv\Scripts\pyinstaller.exe --noconfirm --clean --distpath dist --workpath build\pyinstaller packaging\windows\CipherNest.spec
-$p = Start-Process -FilePath "dist\CipherNest\CipherNest.exe" -ArgumentList "--version" -PassThru -Wait
-"exit=$($p.ExitCode)"   # expected: 0 (stdout: CipherNest 1.0.0)
+$out = Join-Path $env:TEMP "cn-version.txt"
+$p = Start-Process -FilePath "dist\CipherNest\CipherNest.exe" -ArgumentList "--version" `
+  -RedirectStandardOutput $out -PassThru -Wait -NoNewWindow
+"exit=$($p.ExitCode) output=$((Get-Content -Raw $out).Trim())"   # expected: exit=0 output=CipherNest 1.0.0
+
+# Installer + portable zip
+$iscc = @(
+  "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
+  "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+  "${env:ProgramFiles}\Inno Setup 6\ISCC.exe"
+) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+if (-not $iscc) { throw "ISCC.exe not found; install Inno Setup 6" }
+& $iscc "packaging\windows\installer.iss"
+Compress-Archive -Path "dist\CipherNest\*" -DestinationPath "dist\CipherNest-1.0.0-windows-x64-portable.zip"
+Get-FileHash -Algorithm SHA256 -LiteralPath `
+  "dist\installer\CipherNest-1.0.0-Setup.exe", `
+  "dist\CipherNest-1.0.0-windows-x64-portable.zip", `
+  "dist\CipherNest\CipherNest.exe"
 
 # GUI smoke test against a throwaway data directory (use a real desktop session, not offscreen):
 Remove-Item Env:QT_QPA_PLATFORM -ErrorAction SilentlyContinue
@@ -359,5 +480,6 @@ Start-Process -FilePath "dist\CipherNest\CipherNest.exe"
 ```
 
 For the manual release checklist (including OS integration and artifacts that are not automated),
-see [TESTING_STRATEGY.md](TESTING_STRATEGY.md) §9. For build commands and known constraints, see
-[WINDOWS_BUILD.md](WINDOWS_BUILD.md) and [LINUX_BUILD.md](LINUX_BUILD.md).
+see [TESTING_STRATEGY.md](TESTING_STRATEGY.md) §9. For build commands, installer smoke details,
+checksums, and known constraints, see [WINDOWS_BUILD.md](WINDOWS_BUILD.md) and
+[LINUX_BUILD.md](LINUX_BUILD.md).

@@ -8,19 +8,26 @@ installer. This guide covers building, verifying, and packaging those artifacts.
 On the Windows 11 development machine used for 1.0.0:
 
 - The **PyInstaller bundle was built** with PyInstaller 6.22.3 (`dist\CipherNest\CipherNest.exe`,
-  about 335 files / ~132 MB uncompressed) and smoke-tested (`--version` printed `CipherNest 1.0.0`,
-  and the GUI launched against an isolated data directory).
-- **Inno Setup 6 was not installed**, so `packaging\windows\installer.iss` was **not compiled**
-  locally. Compiling it is a separate step below (or happens in the `release.yml` workflow's Windows
-  job when run on GitHub Actions).
-- No code signing is applied to 1.0.0 artifacts; expect SmartScreen/Unknown Publisher warnings.
+  258 files / 129,613,294 bytes uncompressed after excluding dev/test-only packages pulled in by
+  pydantic's optional tooling) and smoke-tested (`--version` printed `CipherNest 1.0.0`, and the GUI
+  launched against an isolated data directory and exited 0).
+- **Inno Setup 6.7.4 was installed per-user** and `packaging\windows\installer.iss` compiled
+  successfully to `dist\installer\CipherNest-1.0.0-Setup.exe` (37,376,537 bytes). A silent
+  per-user install, installed `--version`, installed GUI launch/close, and silent uninstall were
+  smoke-tested in a throwaway directory (see §6).
+- The **portable zip** `dist\CipherNest-1.0.0-windows-x64-portable.zip` (53,198,671 bytes) was
+  created locally and smoke-tested after extraction.
+- **No code signing is applied** to 1.0.0 artifacts; expect SmartScreen/Unknown Publisher warnings.
+- These artifacts were produced on this development machine; the GitHub Actions `release.yml`
+  workflow that automates the same steps has not yet been executed on GitHub.
 
 ## 1. Prerequisites
 
 - Windows 10/11 x64, Python 3.12+ (64-bit), Git.
 - Project-local virtual environment (the repository expects `.venv`).
 - Inno Setup 6 (only for building the installer) — provide `ISCC.exe`, typically at
-  `%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe`.
+  `%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe` (per-user install), `%ProgramFiles(x86)%\Inno
+  Setup 6\ISCC.exe`, or `%ProgramFiles%\Inno Setup 6\ISCC.exe`.
 
 ## 2. Set up the project
 
@@ -58,7 +65,12 @@ named `CipherNest`:
 - Entry script: `run_ciphernest.py`
 - Bundled data: `src/ciphernest/assets` → `ciphernest/assets` (wordlist, license, icons, branding SVG)
 - Hidden imports: all `zxcvbn` submodules (zxcvbn loads dictionary resources dynamically)
-- Excludes: `tkinter`, `unittest`, `pydoc_data`
+- Excludes: `tkinter`, `unittest`, `pydoc`, `pydoc_data`, plus dev/test-only packages that
+  PyInstaller otherwise discovers through pydantic's optional plugin imports (`mypy`,
+  `mypy_extensions`, `librt`, `tomli`, `pydantic.mypy`, `pydantic.v1`, `hypothesis` and its pytest
+  plugins, `pytest`, `_pytest`, `pluggy`, `iniconfig`, `sortedcontainers`). Excluding them reduced
+  the bundle from 335 files / 132,050,829 bytes to 258 files / 129,613,294 bytes; the frozen
+  `--version` and GUI smoke tests pass with the trimmed bundle.
 - Output: `dist\CipherNest\CipherNest.exe` plus `_internal\` (Python runtime, Qt/PySide6, OpenSSL,
   argon2-cffi, zxing-cpp, qrcode, zxcvbn data, and application package data)
 
@@ -96,11 +108,18 @@ Notes:
 With the PyInstaller bundle present in `dist\CipherNest\`:
 
 ```powershell
-& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "packaging\windows\installer.iss"
+$iscc = @(
+  "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
+  "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+  "${env:ProgramFiles}\Inno Setup 6\ISCC.exe"
+) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+if (-not $iscc) { throw "ISCC.exe not found; install Inno Setup 6" }
+& $iscc "packaging\windows\installer.iss"
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with $LASTEXITCODE" }
 ```
 
-Output: `dist\installer\CipherNest-1.0.0-Setup.exe`.
+Output: `dist\installer\CipherNest-1.0.0-Setup.exe` (37,376,537 bytes for the recorded local
+build).
 
 Installer properties (`packaging/windows/installer.iss`):
 
@@ -109,13 +128,34 @@ Installer properties (`packaging/windows/installer.iss`):
 - x64 compatible only (`ArchitecturesAllowed=x64compatible`, `ArchitecturesInstallIn64BitMode`).
 - Includes the MIT `LICENSE`, optional desktop shortcut task (unchecked by default), Start-menu
   entry, and a post-install "Launch CipherNest" option.
-- LZMA2/ultra64 solid compression; modern wizard style; `MinVersion=10.0`; `AppMutex` set for
-  single-instance detection; closes the app when installing/upgrading.
-- The uninstaller deliberately **leaves vault data in `%LOCALAPPDATA%\CipherNest`**. Tell users to
-  remove that folder only if they intend to delete the encrypted vault (and have backups/keys).
+- LZMA2/ultra64 solid compression; modern wizard style; `MinVersion=10.0`; `CloseApplications=yes`
+  (Inno Setup Restart Manager closes running copies when installing/upgrading).
+- There is **no `AppMutex`**. CipherNest's single-instance guard is a per-data-directory `QLockFile`
+  (`ciphernest.lock`), so a global mutex would wrongly block users who run isolated data
+  directories side by side. Restart Manager handles closing the installed copy when the same
+  installation is upgraded.
+- The uninstaller deliberately **leaves vault data in `%LOCALAPPDATA%\CipherNest`** (or the
+  configured `CIPHERNEST_DATA_DIR`). Tell users to remove that folder only if they intend to delete
+  the encrypted vault (and have backups/keys).
 
 If Inno Setup is not installed, install it with `choco install innosetup -y` (as `release.yml`
 does) or download it from jrsoftware.org. Only the Inno Setup installer is needed for `ISCC.exe`.
+
+Recorded smoke test (isolated temp directory, per-user silent mode):
+
+```powershell
+Start-Process -FilePath "dist\installer\CipherNest-1.0.0-Setup.exe" -Wait -PassThru -ArgumentList @(
+  "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER", "/NOICONS", "/DIR=$installDir"
+)   # exit 0; 260 installed files totalling 134,098,565 bytes; uninstall registry key created
+```
+
+- Installed `CipherNest.exe --version` → exit 0, `CipherNest 1.0.0`.
+- Installed GUI launched with an isolated `CIPHERNEST_DATA_DIR`, showed window title `CipherNest`,
+  initialized `attachments/`, `backups/`, `logs/`, `vault.sqlite3`, `logs\ciphernest.log`, and
+  exited 0 on `CloseMainWindow()`.
+- Silent uninstall (`unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`) → exit 0; install
+  directory, uninstall registry key, and Start-menu shortcut removed; isolated user data preserved;
+  no leftover `CipherNest` process. The temp smoke directory was deleted afterward.
 
 ## 7. Portable zip
 
@@ -123,7 +163,23 @@ does) or download it from jrsoftware.org. Only the Inno Setup installer is neede
 Compress-Archive -Path "dist\CipherNest\*" -DestinationPath "dist\CipherNest-1.0.0-windows-x64-portable.zip"
 ```
 
-The portable zip contains the same one-folder bundle; users extract it and run `CipherNest.exe`.
+The recorded archive is `dist\CipherNest-1.0.0-windows-x64-portable.zip` (53,198,671 bytes, 262
+zip entries including directory entries). The portable zip contains the same one-folder bundle;
+users extract it and run `CipherNest.exe`. The local smoke test extracted the zip to a temp
+directory: `CipherNest.exe --version` printed `CipherNest 1.0.0` (exit 0), and the GUI launched
+against an isolated data directory with window title `CipherNest` and exited 0 on close, leaving
+no process behind.
+
+Local 1.0.0 checksums (`dist\SHA256SUMS-windows-x64.txt`):
+
+```text
+7c41b487717f391a3941066f20391e96d91b9845381e93130c548239cd1cf6c0  CipherNest-1.0.0-Setup.exe
+c4d01c8bc624b01d089e91f83ad6976223cc3e44718d9da579614d6c1b0578b4  CipherNest-1.0.0-windows-x64-portable.zip
+eb55cfeb41e5e191dda108f30cc520be2f5b8e72e114bcc021ab74bebd4e5b50  CipherNest.exe
+```
+
+These hashes identify the local unsigned development build; CI rebuilds produce new hashes and
+write their own checksum file.
 
 ## 8. Release automation
 
@@ -132,11 +188,13 @@ The portable zip contains the same one-folder bundle; users extract it and run `
 
 1. Install `.[build]`, verify generated assets are unchanged.
 2. Build the PyInstaller bundle.
-3. Smoke-test `dist\CipherNest\CipherNest.exe --version` (fails if exit code ≠ 0).
-4. Install Inno Setup if `ISCC.exe` is missing, compile `installer.iss`.
+3. Smoke-test `dist\CipherNest\CipherNest.exe --version` (fails unless exit code is 0 and stdout is
+   `CipherNest <version>`).
+4. Locate `ISCC.exe` in Program Files (x86), Program Files, or the per-user Programs directory,
+   installing Inno Setup with Chocolatey only if it is missing, then compile `installer.iss`.
 5. Create the portable zip.
-6. Upload `CipherNest-windows` artifacts and, for tag pushes, attach
-   `CipherNest-*-Setup.exe` and `CipherNest-*-windows-x64-portable.zip` to the GitHub release.
+6. Write `dist\SHA256SUMS-windows-x64.txt` and upload `CipherNest-windows` artifacts; for tag
+   pushes, attach the installer, portable zip, and checksum file to the GitHub release.
 
 CI (`ci.yml`, `package-windows`) always builds the bundle and uploads `dist/CipherNest/` as
 `CipherNest-windows-bundle` so packaging regressions are caught without producing an installer.

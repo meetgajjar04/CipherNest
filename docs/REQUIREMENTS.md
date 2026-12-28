@@ -120,7 +120,7 @@ Status: baseline for release 1.0.0. Every requirement is traced to implementatio
 | NFR-07 | Crash safety: SQLite WAL + FULL synchronous; atomic temp-file replacement for attachments/backups; transactional metadata updates; startup integrity check. |
 | NFR-08 | No hardcoded keys/passwords, no `random` for security values, no secrets in logs/errors, no plaintext temp files in app storage. Explicit plaintext export/attachment decrypt streams to a hidden sibling `.part` file of the user-selected destination and is atomically replaced or deleted. |
 | NFR-09 | Accessible keyboard navigation, visible focus states, logical tab order, accessible names on custom controls, text contrast AA, scalable layouts (100–200% DPI). |
-| NFR-10 | Code quality gates: Ruff, mypy, Bandit, pip-audit, pytest (unit, integration, GUI; security regressions distributed across them), coverage reporting for core services. |
+| NFR-10 | Code quality gates: Ruff, mypy, Bandit, pip-audit, pytest (unit, integration, GUI, and security/property suites), branch coverage with an enforced minimum threshold, and CI definitions. |
 
 ## 3. Security Requirements
 
@@ -137,14 +137,14 @@ Status: baseline for release 1.0.0. Every requirement is traced to implementatio
 | SEC-09 | Locked state rejects record/attachment/settings operations (`VaultLockedError`); keys best-effort zeroized on lock. |
 | SEC-10 | Backup/attachment archive handling uses allowlists and never `extractall`; path traversal rejected. |
 | SEC-11 | CSV imports bounded and validated; exports require re-auth; breach check opt-in and k-anonymous. |
-| SEC-12 | Tests include plaintext-marker assertions on stored attachments/backup archives, generic credential-error checks, and tamper rejection checks; there is no exhaustive scan of every WAL/log path. |
+| SEC-12 | Tests include an end-to-end plaintext scan over data files, SQLite/WAL sidecars, logs, attachments, and backups (manual and automatic), plus attachment/backup marker assertions, generic credential-error checks, tamper rejection checks, and a socket-level offline-by-default audit. |
 
 ## 4. Platform Compatibility Requirements
 
 | Area | Windows 10/11 | Linux (Ubuntu primary) |
 |------|---------------|------------------------|
 | Data dir | `%LOCALAPPDATA%\CipherNest` | `~/.local/share/CipherNest` (XDG); both overridable via `CIPHERNEST_DATA_DIR` |
-| Packaging | PyInstaller onedir bundle (built/smoke-tested on the dev host) + Inno Setup per-user installer script (not compiled on the dev host) + `.ico` | PyInstaller onedir + AppImage script + `.desktop` + PNG icons; Flatpak manifest provided (Linux artifacts not built on the Windows dev host) |
+| Packaging | PyInstaller onedir bundle + Inno Setup per-user installer + portable zip (all built and smoke-tested on the Windows dev host) + `.ico` | PyInstaller onedir + AppImage script + `.desktop` + PNG icons; Flatpak manifest provided (Linux artifacts not built on the Windows dev host) |
 | Session lock | WTS session notifications (`WM_WTSSESSION_CHANGE`) | `org.freedesktop.ScreenSaver.ActiveChanged` via QtDBus (best effort) |
 | Suspend | `WM_POWERBROADCAST` / `PBT_APMSUSPEND` | logind `PrepareForSleep(true)` via QtDBus (best effort) |
 | Autostart | HKCU Run registry value | `~/.config/autostart/ciphernest.desktop` |

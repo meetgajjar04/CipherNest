@@ -15,7 +15,7 @@ milestone criteria and test gates are met.
 - [x] Vault CRUD for logins/notes with favorites, tags, custom fields, search.
 - [x] Password and passphrase generator with strength feedback.
 - [x] Dark/light desktop UI shell, QSS themes, welcome/setup/unlock/overview/items/generator/settings.
-- [x] Core unit, integration, and GUI tests (deterministic; security regressions distributed across them; no property/fuzz suite yet).
+- [x] Core unit, integration, and GUI tests plus a `tests/security/` suite (Hypothesis property tests, end-to-end plaintext scan, socket-level offline audit).
 
 ### Version 1.0 features
 
@@ -29,20 +29,25 @@ milestone criteria and test gates are met.
 - [x] DEK rotation with crash-safe retention of old keys.
 - [x] System tray, start on login, lock on OS lock/suspend hooks (Windows; best-effort Linux).
 - [x] Encrypted vault settings + plain non-sensitive preferences.
-- [x] Windows PyInstaller onedir bundle built and smoke-tested locally; Inno Setup installer script and Linux AppImage/Flatpak packaging files/scripts written (installer not compiled and Linux artifacts not built on the Windows development host).
+- [x] Windows PyInstaller onedir bundle built and smoke-tested locally; Inno Setup per-user installer (6.7.4) compiled and silent install/launch/uninstall smoke-tested locally; portable zip built and smoke-tested locally. Linux AppImage/Flatpak packaging files/scripts are written and statically checked but were not built on the Windows development host.
 - [x] Full documentation, ADRs, screenshots from the running application, and project status documentation.
 
 ### 1.0.0 exit criteria
 
-- All automated tests pass (unit, integration, GUI; security regressions are distributed across them).
+- All automated tests pass (unit, integration, GUI, security) and the 80% branch-coverage gate
+  holds.
 - Ruff, mypy, Bandit, and pip-audit pass with no unresolved critical/high findings.
-- Windows executable builds and launches; Windows installer and Linux artifacts have build
-  definitions/scripts. On this Windows development host the executable is built and smoke-tested,
-  while the Inno Setup installer is not compiled (Inno Setup not installed) and Linux artifacts are
-  not built; CI/release workflow definitions cover those builds when run on appropriate runners.
-- Plaintext-marker assertions (DB/attachments/backups) and generic-error tests pass; the test suite
-  does not include an exhaustive scan of every WAL/log path.
+- Windows PyInstaller bundle, Inno Setup installer (silent install/launch/uninstall), and portable
+  zip build and pass smoke tests. Linux artifacts (PyInstaller bundle/AppImage/tarball/Flatpak)
+  remain unbuilt until a Linux runner builds them; CI/release workflow definitions cover the
+  reproducible build path when run on GitHub.
+- The `tests/security/` suite scans data files, WAL/SHM sidecars, logs, and backups for plaintext
+  markers and blocks sockets/DNS during a full local lifecycle; generic-error tests pass.
 - Documentation status matches reality; no unimplemented feature is described as complete.
+- Remaining external release gates (not satisfied on the Windows dev host): Linux artifact builds
+  and smoke tests on Linux, green GitHub Actions runs, code-signed artifacts, clean-VM install
+  verification, independent security audit, and reproducible-build attestation. Project metadata
+  therefore stays at `Development Status :: 4 - Beta` until these are closed.
 
 ## Release 1.1 — Hardening and polish (planned)
 

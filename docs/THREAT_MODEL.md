@@ -171,7 +171,7 @@ Each scenario lists the attack, impact, controls, residual risk, and verificatio
   error; tampered record is not displayed as valid.
 - **Residual risk:** Attacker can delete records, corrupt them (DoS), or roll back the whole database
   to an earlier stolen copy; there is no trusted monotonic freshness anchor locally.
-- **Tests:** `tests/integration/test_vault_operations.py` (`TestRecordCrud`, `TestSearchAndFilters`), `tests/unit/test_security_primitives.py` (`TestAead.tampering_anywhere_fails_authentication`), `tests/unit/test_models_and_export.py`. These are deterministic tamper cases, not Hypothesis suites.
+- **Tests:** `tests/integration/test_vault_operations.py` (`TestRecordCrud`, `TestSearchAndFilters`), `tests/unit/test_security_primitives.py` (`TestAead.tampering_anywhere_fails_authentication`), `tests/unit/test_models_and_export.py`, and Hypothesis property suites in `tests/security/test_crypto_properties.py` (AEAD round-trip/tamper/wrong-AAD/wrong-key and key-wrapper context binding across generated inputs).
 
 ### T6 — Recovery of deleted credentials
 
@@ -185,7 +185,7 @@ Each scenario lists the attack, impact, controls, residual risk, and verificatio
   from before the password change may still decrypt if the root VEK/password wrapper was valid then
   (changing the master password rewraps the same VEK; data-key rotation re-encrypts records but old
   ciphertext backups are not erased). This is documented.
-- **Tests:** plaintext marker assertions in `tests/gui/test_settings_backup_ui.py` and `tests/integration/test_vault_operations.py`, rotation tests in `tests/integration/test_vault_operations.py` and `tests/gui/test_settings_backup_ui.py`.
+- **Tests:** plaintext-marker assertions in `tests/gui/test_settings_backup_ui.py` and `tests/integration/test_vault_operations.py`, the end-to-end storage/log/backup plaintext scan in `tests/security/test_no_plaintext_leaks.py`, rotation tests in `tests/integration/test_vault_operations.py`, and `tests/gui/test_settings_backup_ui.py`.
 
 ### T7 — Access to application files and configuration
 
@@ -196,7 +196,7 @@ Each scenario lists the attack, impact, controls, residual risk, and verificatio
   file permissions 0600/0700 where supported.
 - **Residual risk:** Attackers see usernames/paths and app version; Windows ACLs are inherited from the
   user profile; other processes under the same user can read files.
-- **Tests:** settings roundtrip/validation in `tests/integration/test_vault_operations.py` and `tests/unit/test_models_and_export.py`; recent-events GUI test; no dedicated log-file or permission-helper test module exists.
+- **Tests:** settings roundtrip/validation in `tests/integration/test_vault_operations.py` and `tests/unit/test_models_and_export.py`; recent-events GUI test; private-file/permission tests in `tests/unit/test_logging_permissions.py`; and the data-directory/log/backup plaintext scan in `tests/security/test_no_plaintext_leaks.py`. Real Windows ACL enforcement beyond best-effort `os.chmod` is not claimed.
 
 ### T8 — Memory extraction
 
