@@ -12,6 +12,7 @@ cd "$ROOT"
 PYTHON="${PYTHON:-$ROOT/.venv/bin/python}"
 VERSION="${VERSION:-1.0.0}"
 ARCH="${ARCH:-x86_64}"
+export ARCH
 APPIMAGETOOL="${APPIMAGETOOL:-appimagetool}"
 APPIMAGETOOL_FLAGS="${APPIMAGETOOL_FLAGS:-}"
 
@@ -60,6 +61,6 @@ cp "$ROOT/packaging/linux/icons/hicolor/256x256/apps/ciphernest.png" "$APPDIR/.D
 
 mkdir -p "$ROOT/dist"
 # shellcheck disable=SC2086
-ARCH="$ARCH" "$APPIMAGETOOL" $APPIMAGETOOL_FLAGS --no-appstream "$APPDIR" \
+"$APPIMAGETOOL" $APPIMAGETOOL_FLAGS --no-appstream "$APPDIR" \
   "$ROOT/dist/CipherNest-${VERSION}-${ARCH}.AppImage"
 echo "Built $ROOT/dist/CipherNest-${VERSION}-${ARCH}.AppImage"

@@ -36,7 +36,9 @@ LicenseFile=..\..\LICENSE
 MinVersion=10.0
 CloseApplications=yes
 RestartApplications=no
-AppMutex=CipherNestSingleInstanceMutex
+; Single-instance protection is a per-data-directory QLockFile in the application, not a
+; global named mutex, so the installer relies on Restart Manager (CloseApplications) instead of
+; AppMutex. This keeps multiple isolated data directories independently usable.
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
