@@ -29,10 +29,12 @@ jobs:
           "APP_VERSION=$version" >> $env:GITHUB_ENV
       - name: Install build dependencies
         run: python -m pip install --upgrade pip && python -m pip install -e ".[build]"
-      - name: Verify generated assets are current
+      - name: Verify generated vector assets are current
         run: |
           python scripts/generate_assets.py
-          git diff --exit-code -- assets src/ciphernest/assets packaging/linux/icons
+          # SVG/text outputs are byte-deterministic; rasterized PNG/ICO previews can
+          # differ slightly across machines (Qt antialiasing/font fallback).
+          git diff --exit-code -- assets/icons assets/branding/ciphernest-icon.svg assets/branding/ciphernest-logo.svg src/ciphernest/assets
       - name: Build PyInstaller bundle
         run: pyinstaller --noconfirm --clean --distpath dist --workpath build\pyinstaller packaging\windows\CipherNest.spec
       - name: Smoke test frozen executable (--version)

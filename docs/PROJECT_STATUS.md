@@ -21,7 +21,7 @@ limits are documented in [SECURITY_LIMITATIONS.md](SECURITY_LIMITATIONS.md) and
 | Dependency audit (`pip-audit`) | **Pass** | `No known vulnerabilities found` with plain `pip-audit` and with `--skip-editable` |
 | Pre-commit hooks | **Pass** | `pre-commit validate-config` exit 0; `pre-commit run --all-files` all hooks passed; pre-push unit + security hook passed |
 | Workflow / Linux script static checks | **Pass** | `actionlint` exit 0 on both workflows; `shellcheck -x -S warning` exit 0 on Linux build scripts and `AppRun`; PyYAML parse OK |
-| Generated assets | **Current/deterministic** | `scripts/generate_assets.py` exit 0; all 132 files hash-identical before/after |
+| Generated assets | **Current on the dev host; SVG/text verified cross-machine** | `scripts/generate_assets.py` exit 0; all 132 files hash-identical before/after locally. On the GitHub Windows runner, rasterized PNG/ICO previews (16/256/512 px and logo lockups) regenerated with slightly different bytes, so CI checks only the byte-deterministic SVG/text outputs (see §2.4 and `WINDOWS_BUILD.md` §3) |
 | Screenshots | **Captured** | 13 PNGs in `docs/screenshots/` from an isolated demo vault (`scripts/capture_screenshots.py`) |
 | Windows PyInstaller bundle | **Built + smoke-tested** | Clean rebuild exit 0; 258 files / 129,613,294 bytes; `CipherNest.exe` 6,797,344 bytes; `--version` exit 0; GUI launched and closed cleanly (§4.1) |
 | Windows Inno Setup installer | **Built + smoke-tested (unsigned)** | Inno Setup 6.7.4 compile exit 0; `CipherNest-1.0.0-Setup.exe` 37,376,537 bytes; silent per-user install, installed `--version`/GUI, silent uninstall all passed (§4.2) |
@@ -165,7 +165,7 @@ coverage-enabled pytest run exits non-zero below 80%.
 | `.\.venv\Scripts\pre-commit.exe run --all-files --show-diff-on-failure` | exit 0; every hook passed (trailing whitespace, EOF, YAML, TOML, JSON, merge conflicts, large files, private key, Ruff, Ruff format, mypy; `check json` skipped no files) |
 | `.\.venv\Scripts\pre-commit.exe run pytest-unit-security --hook-stage pre-push --all-files` | exit 0; pre-push unit + security hook passed |
 | `.\.venv\Scripts\python.exe -m pytest tests -q --cov=ciphernest --cov-report=term-missing` | 420 passed in 1115.26 s (0:18:35), exit 0 including coverage gate |
-| `.\.venv\Scripts\python.exe scripts\generate_assets.py` | exit 0; 132 files in `assets/`, `src/ciphernest/assets/`, `packaging/linux/icons/` hash-identical before/after |
+| `.\.venv\Scripts\python.exe scripts\generate_assets.py` | exit 0; 132 files in `assets/`, `src/ciphernest/assets/`, `packaging/linux/icons/` hash-identical before/after on the dev host; on GitHub's Windows runner raster PNG/ICO bytes differed, so workflows verify only the deterministic SVG/text paths |
 | `actionlint .github/workflows/ci.yml .github/workflows/release.yml` | exit 0 (actionlint 1.7.12) |
 | `shellcheck -x -S warning packaging/linux/build_appimage.sh packaging/linux/build_flatpak.sh` and `shellcheck -s sh packaging/linux/AppRun` | exit 0 (shellcheck 0.10.0) |
 | PyYAML `safe_load` on both workflow files | exit 0 (`yaml_parse_ok`) |

@@ -4,9 +4,11 @@ Run from the repository root::
 
     python scripts/generate_assets.py
 
-The script is deterministic: it only rewrites files whose bytes changed.
-It needs the project's virtual environment (PySide6 for SVG rendering; everything else is
-standard library, including the PNG-compressed Windows ICO container).
+The script only rewrites files whose bytes changed. SVG/text outputs are byte-deterministic
+across machines; rasterized PNG/ICO previews can vary slightly across machines, CPUs, or font
+installations because of Qt's antialiasing and font fallback. CI therefore verifies only the
+SVG/text assets. It needs the project's virtual environment (PySide6 for SVG rendering;
+everything else is standard library, including the PNG-compressed Windows ICO container).
 """
 
 from __future__ import annotations

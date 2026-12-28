@@ -46,10 +46,14 @@ and lint tools.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\generate_assets.py
-git diff --exit-code -- assets src/ciphernest/assets packaging/linux/icons
+git diff --exit-code -- assets/icons assets/branding/ciphernest-icon.svg assets/branding/ciphernest-logo.svg src/ciphernest/assets
 ```
 
-The generator is deterministic; the diff must be empty. Do not hand-edit generated icons/branding.
+On the same machine all generated files are hash-identical before/after. Across machines the
+SVG/text outputs are byte-deterministic, while rasterized PNG/ICO previews can differ slightly
+because of Qt antialiasing and font fallback (observed on the GitHub Windows runner for the
+16/256/512 px icons and logo lockups). CI and the release workflow therefore verify only the
+SVG/text outputs with the scoped command above. Do not hand-edit generated icons/branding.
 The Windows build uses `assets\branding\ciphernest.ico` (icon) and
 `packaging\windows\version_info.txt` (Windows file version metadata).
 
@@ -186,7 +190,7 @@ write their own checksum file.
 `.github/workflows/release.yml` (triggered by a `v*` tag or manual dispatch) runs on
 `windows-latest`:
 
-1. Install `.[build]`, verify generated assets are unchanged.
+1. Install `.[build]`, regenerate assets, and verify deterministic SVG/text assets are unchanged.
 2. Build the PyInstaller bundle.
 3. Smoke-test `dist\CipherNest\CipherNest.exe --version` (fails unless exit code is 0 and stdout is
    `CipherNest <version>`).

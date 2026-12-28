@@ -165,9 +165,11 @@ assets/                   generated branding PNG/SVG/ICO and hicolor PNGs (top-l
 .\.venv\Scripts\python.exe scripts\capture_screenshots.py
 ```
 
-`generate_assets.py` deterministically renders branding PNG/SVG/ICO, Linux hicolor icons, and the
-package copy `src/ciphernest/assets/branding/ciphernest-icon.svg` from the icon source. CI runs the
-generator and fails if generated files differ. `capture_screenshots.py` builds a throwaway demo
+`generate_assets.py` renders branding PNG/SVG/ICO, Linux hicolor icons, and the package copy
+`src/ciphernest/assets/branding/ciphernest-icon.svg` from the icon source. The SVG/text outputs are
+byte-deterministic; rasterized PNG/ICO previews can differ slightly across machines (Qt
+antialiasing/font fallback). CI runs the generator and fails if the deterministic SVG/text outputs
+differ. `capture_screenshots.py` builds a throwaway demo
 vault under a temporary directory (fabricated data only) and writes screenshots to
 `docs/screenshots/`; it does not touch a real vault.
 

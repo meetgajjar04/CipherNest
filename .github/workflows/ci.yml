@@ -89,10 +89,12 @@ jobs:
           $version = python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])"
           if ($LASTEXITCODE -ne 0 -or -not $version) { throw "Could not read project version" }
           "APP_VERSION=$version" >> $env:GITHUB_ENV
-      - name: Verify generated assets are current
+      - name: Verify generated vector assets are current
         run: |
           python scripts/generate_assets.py
-          git diff --exit-code -- assets src/ciphernest/assets packaging/linux/icons
+          # SVG/text outputs are byte-deterministic; rasterized PNG/ICO previews can
+          # differ slightly across machines (Qt antialiasing/font fallback).
+          git diff --exit-code -- assets/icons assets/branding/ciphernest-icon.svg assets/branding/ciphernest-logo.svg src/ciphernest/assets
       - name: Build PyInstaller bundle
         run: pyinstaller --noconfirm --clean --distpath dist --workpath build\pyinstaller packaging\windows\CipherNest.spec
       - name: Smoke test frozen executable (--version)
