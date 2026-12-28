@@ -75,7 +75,9 @@ class SessionMonitor(QObject):
         if application is None or not window_handle:
             return
         self._hwnd = int(window_handle)
-        ctypes.windll.wtsapi32.WTSRegisterSessionNotification(wintypes.HWND(self._hwnd), 0)
+        # ``ctypes.windll`` exists only on Windows, so look it up dynamically.
+        windll = getattr(ctypes, "windll")  # noqa: B009
+        windll.wtsapi32.WTSRegisterSessionNotification(wintypes.HWND(self._hwnd), 0)
         self._native_filter = _WindowsNativeFilter(self.os_event.emit)
         application.installNativeEventFilter(self._native_filter)
 
@@ -140,7 +142,8 @@ class SessionMonitor(QObject):
                 import ctypes
                 from ctypes import wintypes
 
-                ctypes.windll.wtsapi32.WTSUnRegisterSessionNotification(wintypes.HWND(self._hwnd))
+                windll = getattr(ctypes, "windll")  # noqa: B009
+                windll.wtsapi32.WTSUnRegisterSessionNotification(wintypes.HWND(self._hwnd))
         if self._dbus_bus is not None:
             for service, path, interface, signal, slot in self._dbus_connections:
                 with contextlib.suppress(Exception):
