@@ -147,7 +147,7 @@ signing, reproducible builds, auto-update, and an independent security audit. Se
 | NFR-07 | SQLite WAL/`synchronous=FULL`, `Database.transaction`; atomic temp-file replacement in attachments/backups/exports; startup `PRAGMA integrity_check` | integration `TestAttachments`, `TestRestore`, `TestInterruptedRestoreRecovery`; unit `TestExport.test_exports_written_atomically`, `test_database_lifecycle.py`, `test_attachments.py` (streaming temp + fsync + atomic replace, source-changed rollback) |
 | NFR-08 | `secrets` usage in `security/`, `services/`; safe error messages; log call sites; `.part`/`.tmp-` sibling temp files | unit `TestPasswordGenerator`, `TestRecoveryKey`, `TestKdf`, `TestAead`, `test_logging_permissions.py`; `tests/security/test_no_plaintext_leaks.py` scans the full data dir, logs, manual `.cnbak`, and auto `.cnauto` ZIP members for plaintext markers/passwords/recovery keys across all record types, attachments, settings, rotation, exports, and failed unlock; plus integration attachment/restore/export tests |
 | NFR-09 | Accessible names/tooltips/focus handling in `ui/`; tokens in `ui/themes.py` | GUI navigation/editor/settings tests; no automated contrast/DPI accessibility audit |
-| NFR-10 | `pyproject.toml` tool config; CI `quality` + `audit` jobs; `fail_under = 80` coverage gate | local runs of Ruff, mypy, Bandit, pip-audit, pytest with branch coverage gate reported in `PROJECT_STATUS.md`; GitHub Actions workflows statically validated with `actionlint`/YAML parsing but not executed on GitHub |
+| NFR-10 | `pyproject.toml` tool config; CI `quality` + `audit` jobs; `fail_under = 80` coverage gate | local runs of Ruff, mypy, Bandit, pip-audit, pytest with branch coverage gate reported in `PROJECT_STATUS.md`; workflows passed `actionlint`/YAML parsing and ran on GitHub: CI `52328743461` (Windows + Ubuntu quality, dependency audit, Windows bundle smoke all green), CI `52333685835` (tagged commit), and release `52333749432` (Windows installer + Linux bundle/AppImage and publishing) |
 
 ## 4. Security Requirements
 
@@ -175,8 +175,8 @@ These rows map the requirements in `REQUIREMENTS.md` §4–§8.
 | Area | Implementation | Tests / verification status |
 |------|----------------|-----------------------------|
 | Data dirs (Win/Linux) | `platform/paths.py::AppPaths.resolve` (`CIPHERNEST_DATA_DIR` override, `platformdirs`) | unit `test_platform_layer.py` (override/layout) and `test_database_lifecycle.py`; every integration/GUI test uses a temp data dir via `CIPHERNEST_DATA_DIR`/`AppPaths` |
-| Windows packaging | `packaging/windows/CipherNest.spec`, `installer.iss`, `version_info.txt`, `docs/WINDOWS_BUILD.md` | PyInstaller bundle built/smoke-tested; Inno Setup 6.7.4 compiled installer, silent per-user install/`--version`/GUI/uninstall smoke-tested; portable zip created, extracted, and smoke-tested on the dev host. All artifacts unsigned; `release.yml` not yet run on GitHub |
-| Linux packaging | `packaging/linux/CipherNest.spec`, `build_appimage.sh`, `build_flatpak.sh`, desktop/metainfo, Flatpak manifest, `docs/LINUX_BUILD.md` | **Not built or smoke-tested on the Windows dev host**; release workflow defined for Linux runners; shell scripts pass `shellcheck -x -S warning` and workflows pass `actionlint` locally |
+| Windows packaging | `packaging/windows/CipherNest.spec`, `installer.iss`, `version_info.txt`, `docs/WINDOWS_BUILD.md` | Local: PyInstaller bundle built/smoke-tested; Inno Setup 6.7.4 compiled installer, silent per-user install/`--version`/GUI/uninstall smoke-tested; portable zip created, extracted, and smoke-tested on the dev host. GitHub: CI bundle smoke passed (`52328743461`, `52333685835`); release run `52333749432` built and published installer (35,946,570 bytes, `e69b96b9…c6082`), portable zip (53,866,568 bytes, `260a969d…8978f`), and checksums; downloaded assets were hash-verified and `--version`/portable GUI/silent install-uninstall smoke-tested. All artifacts unsigned (`NotSigned`) |
+| Linux packaging | `packaging/linux/CipherNest.spec`, `build_appimage.sh`, `build_flatpak.sh`, desktop/metainfo, Flatpak manifest, `docs/LINUX_BUILD.md` | Release run `52333749432` on `ubuntu-22.04` built the PyInstaller bundle, AppImage (80,992,760 bytes, `ea436131…5d8533`), and tarball (87,859,682 bytes, `9f855396…a77411f`) and passed a headless frozen `--version` smoke test; assets published and checksum-verified on download. **Not run on a real Linux desktop**; Flatpak not built. Shell scripts pass `shellcheck` and `build_appimage.sh` passes `bash -n` locally |
 | Windows session lock/suspend | `platform/session_monitor.py` (WTS native filter + power broadcast) | unit `test_platform_layer.py` maps `WM_WTSSESSION_CHANGE`/`WM_POWERBROADCAST` via the real native filter (including the null-pointer guard) and covers register/unregister/idempotence/non-fatal failure with fakes; GUI hook handling uses simulated events; real OS notification delivery not automated |
 | Linux session lock/suspend | `platform/session_monitor.py` (QtDBus ScreenSaver/logind) | unit `test_platform_layer.py` exercises D-Bus signal wiring/disconnect/missing-bus through a fake bus; **real Linux D-Bus behavior unverified on the Windows dev host**; best-effort by design |
 | Autostart | `platform/autostart.py` (HKCU Run; XDG autostart) | unit `test_platform_layer.py` covers Windows registry and XDG desktop-file round-trip/error paths with fakes; settings toggle/preferences tested; real OS login-time autostart not exercised |
@@ -189,22 +189,30 @@ These rows map the requirements in `REQUIREMENTS.md` §4–§8.
 ## 6. Verification Gaps (Tracked Honestly)
 
 - Windows PyInstaller bundle, Inno Setup installer, and portable zip were built and smoke-tested on
-  the Windows development host. The GitHub Actions release workflow that automates the same steps
-  has not been executed on GitHub; Linux package builds (PyInstaller bundle/AppImage/tarball/Flatpak)
-  were not executed because no Linux environment is available here. The Flatpak path is not wired
-  into CI.
+  the Windows development host, and rebuilt/published by GitHub release run `52333749432`; the
+  downloaded Windows release assets were re-verified and smoke-tested on Windows 11. Linux
+  PyInstaller bundle/AppImage/tarball were built by the same release run on `ubuntu-22.04` and
+  passed a headless frozen `--version` smoke test, but no real Linux desktop run exists. **Flatpak
+  remains unbuilt and is not wired into CI.** The GitHub-hosted CI/release workflow runs themselves
+  are verified (runs `52328743461`, `52333685835`, `52333749432`; see `PROJECT_STATUS.md` §4.6).
 - Automated real-OS verification gaps remain: real tray/menu interaction, real login-time autostart
   registration, real OS session-lock/suspend delivery (Windows native filter mapping and Linux
   D-Bus wiring are unit-tested with fakes; GUI hook handling uses simulated events), real Windows
-  ACL enforcement, contrast/DPI accessibility audits, clean-VM install verification, and a
-  5,000-record performance benchmark.
+  ACL enforcement, contrast/DPI accessibility audits, clean-VM/other-machine install verification,
+  and a 5,000-record performance benchmark. Linux GUI/tray/D-Bus/XDG-autostart/scaling behavior on
+  a real desktop is also unverified.
 - GUI tests run inline via `synchronous_runner=True`; `TaskRunner`'s threaded path is tested
   separately in `tests/unit/test_worker.py` but not end-to-end through every GUI dialog.
-- CI/release workflows, Linux shell scripts, and YAML were statically checked locally
-  (`actionlint`, `shellcheck`, PyYAML parse) and pass, but GitHub-hosted runs remain unverified;
-  no remote is configured and `gh` is not authenticated.
-- Artifacts are unsigned (no code-signing certificate), live HIBP was not called in tests, and no
-  independent third-party security audit or reproducible-build attestation exists.
+- An early CI run caught a Windows-only `ctypes.wintypes` test import and cross-platform
+  `ctypes.windll` mypy lookup (fixed in `c0abc16`/`f7e90e5`); another caught raster PNG/ICO
+  differences from `generate_assets.py` on the GitHub Windows runner (CI now checks deterministic
+  SVG/text outputs only, `403814c`); the first release attempt failed on `PYTHON=python` in
+  `build_appimage.sh` (fixed in `38e4348`). No local shell execution of the AppImage build was
+  possible on Windows beyond syntax/`shellcheck`; the GitHub runner result is the runtime evidence.
+- Artifacts are unsigned (no code-signing certificate; `Get-AuthenticodeSignature` reports
+  `NotSigned`), live HIBP was not called in automated tests (one manual live probe recorded in
+  `PROJECT_STATUS.md`), and no independent third-party security audit or reproducible-build
+  attestation exists.
 
 See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the commands that were actually run and their
 results.

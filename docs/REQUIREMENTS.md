@@ -144,7 +144,7 @@ Status: baseline for release 1.0.0. Every requirement is traced to implementatio
 | Area | Windows 10/11 | Linux (Ubuntu primary) |
 |------|---------------|------------------------|
 | Data dir | `%LOCALAPPDATA%\CipherNest` | `~/.local/share/CipherNest` (XDG); both overridable via `CIPHERNEST_DATA_DIR` |
-| Packaging | PyInstaller onedir bundle + Inno Setup per-user installer + portable zip (all built and smoke-tested on the Windows dev host) + `.ico` | PyInstaller onedir + AppImage script + `.desktop` + PNG icons; Flatpak manifest provided (Linux artifacts not built on the Windows dev host) |
+| Packaging | PyInstaller onedir bundle + Inno Setup per-user installer + portable zip (built/smoke-tested on the Windows dev host and by GitHub release run `52333749432`; downloaded release assets hash-verified and smoke-tested) + `.ico` | PyInstaller onedir + AppImage build + `.desktop` + PNG icons (built by GitHub release run `52333749432` on Ubuntu 22.04 with headless `--version` smoke test and published with checksums; real Linux desktop runtime unverified); Flatpak manifest/script provided but unbuilt |
 | Session lock | WTS session notifications (`WM_WTSSESSION_CHANGE`) | `org.freedesktop.ScreenSaver.ActiveChanged` via QtDBus (best effort) |
 | Suspend | `WM_POWERBROADCAST` / `PBT_APMSUSPEND` | logind `PrepareForSleep(true)` via QtDBus (best effort) |
 | Autostart | HKCU Run registry value | `~/.config/autostart/ciphernest.desktop` |

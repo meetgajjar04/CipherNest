@@ -18,8 +18,22 @@ On the Windows 11 development machine used for 1.0.0:
 - The **portable zip** `dist\CipherNest-1.0.0-windows-x64-portable.zip` (53,198,671 bytes) was
   created locally and smoke-tested after extraction.
 - **No code signing is applied** to 1.0.0 artifacts; expect SmartScreen/Unknown Publisher warnings.
-- These artifacts were produced on this development machine; the GitHub Actions `release.yml`
-  workflow that automates the same steps has not yet been executed on GitHub.
+- The GitHub Actions `release.yml` workflow that automates the same steps **ran successfully** in
+  release run `52333749432` (tag `v1.0.0`, commit `38e4348`, 2026-12-28) and published freshly
+  built, independently hashed assets to
+  `https://github.com/meetgajjar04/CipherNest/releases/tag/v1.0.0`:
+  - `CipherNest-1.0.0-Setup.exe` — 35,946,570 bytes, SHA-256
+    `e69b96b9867a1f8a183ca3d0468693e9edfdc8aa7b7e0752887159e5ba4c6082` (`NotSigned`)
+  - `CipherNest-1.0.0-windows-x64-portable.zip` — 53,866,568 bytes, SHA-256
+    `260a969df45e47098f8084ffe04efa499dbefac9bd4f6f9effe3d60fd908978f`
+  - SHA256SUMS-windows-x64.txt — 203 bytes, SHA-256
+    `7dd4987e17319cb358b10009d7b4a2e9466f061b28dbf5874b44fe223ea91c27`
+- The downloaded release assets were verified on 2026-12-28: all SHA-256 values matched the
+  attached checksum file and GitHub digests; portable zip extraction + `--version` (`CipherNest
+  1.0.0`) + GUI launch/close exited 0 with no leftover process; silent per-user install exited 0,
+  installed `--version` printed `CipherNest 1.0.0` (exit 0), and silent uninstall exited 0 and
+  removed the install directory. The local development build hashes below are different because
+  they come from a separate local build.
 
 ## 1. Prerequisites
 
@@ -182,8 +196,9 @@ c4d01c8bc624b01d089e91f83ad6976223cc3e44718d9da579614d6c1b0578b4  CipherNest-1.0
 eb55cfeb41e5e191dda108f30cc520be2f5b8e72e114bcc021ab74bebd4e5b50  CipherNest.exe
 ```
 
-These hashes identify the local unsigned development build; CI rebuilds produce new hashes and
-write their own checksum file.
+These hashes identify the local unsigned development build. The GitHub release workflow rebuilt
+these artifacts independently in run `52333749432` and wrote its own checksum file for the
+published release (different hashes; see "Current verification status" and §8).
 
 ## 8. Release automation
 
@@ -202,6 +217,10 @@ write their own checksum file.
 
 CI (`ci.yml`, `package-windows`) always builds the bundle and uploads `dist/CipherNest/` as
 `CipherNest-windows-bundle` so packaging regressions are caught without producing an installer.
+Observed results: CI runs `52328743461` (commit `403814c`) and `52333685835` (commit `38e4348`)
+passed the `Quality`, `Dependency audit`, and `Windows bundle smoke build` jobs; release run
+`52333749432` passed both the `Windows installer` and `Linux bundle and AppImage` jobs and attached
+the six assets listed in [PROJECT_STATUS.md](PROJECT_STATUS.md) §4.6.
 
 ## 9. Troubleshooting
 

@@ -9,25 +9,41 @@ Flatpak manifest with a build wrapper. The GitHub release workflow runs these bu
 
 Read this before relying on the scripts:
 
-- The Linux packaging files were written and reviewed, but **were not built or smoke-tested on the
-  Windows 11 development machine** used for 1.0.0. Only the Windows PyInstaller bundle was built
-  locally.
-- `.github/workflows/release.yml` defines the Linux job (AppImage build, tarball, artifact upload,
-  release attachment) for execution on a Linux runner; it has not been run from the Windows
-  development machine.
-- The Flatpak manifest/build script has not been executed even in CI by default; treat Flatpak as
+- The Linux packaging files were built on GitHub's `ubuntu-22.04` runner by the tag-triggered
+  `Release` workflow, run `52333749432` on 2026-12-28 (tag `v1.0.0`, commit `38e4348`). The
+  `Linux bundle and AppImage` job succeeded (16:10:53–16:13:36 UTC), ran the frozen bundle's
+  `--version` check headlessly (expected `CipherNest 1.0.0`), and attached these assets to the
+  public release at `https://github.com/meetgajjar04/CipherNest/releases/tag/v1.0.0`:
+
+  | Asset | Size (bytes) | SHA-256 |
+  |-------|-------------:|---------|
+  | `CipherNest-1.0.0-x86_64.AppImage` | 80,992,760 | `ea436131dea55f78c5981b20142a8df2fc6e65bb42b08ff6eb5b7865015d8533` |
+  | `CipherNest-1.0.0-linux-x86_64.tar.gz` | 87,859,682 | `9f855396cc3237502e56509a1d557be5196f2779b5dc7430d8003f06aa77411f` |
+  | SHA256SUMS-linux-x86_64.txt | 202 | (checksums for both files above) |
+
+  The downloaded assets were hashed on the Windows host and matched this checksum file and the
+  GitHub asset digests. They were **not executed on Linux outside the CI smoke test**.
+- **Not verified on a Linux desktop:** the Windows 11 development machine used for 1.0.0 could not
+  launch the Linux GUI. AppImage FUSE/extraction startup, tray host integration, lock-on-session
+  hooks, XDG autostart, file-mode enforcement, and display scaling remain unverified at runtime.
+  The Ubuntu quality CI job runs the automated test suite on `ubuntu-latest` (green in CI runs
+  `52328743461` and `52333685835`), and adapter logic is unit-tested with fakes, but that is not a
+  substitute for a real desktop run.
+- The Flatpak manifest/build script has not been executed even in CI; treat Flatpak as
   provided-but-unverified in 1.0.0 and validate it on your target distribution.
 - Lock-on-session-lock/suspend hooks rely on D-Bus services (`org.freedesktop.ScreenSaver`,
   `org.freedesktop.login1`) that may be absent or behave differently across desktops/compositors;
   they are best-effort. Inactivity auto-lock and manual lock always work. Tray support requires a
   StatusNotifier/AppIndicator host.
 - No code signing or reproducible builds are provided for 1.0.0.
-- Locally on Windows, the Linux build scripts and `AppRun` pass `shellcheck -x -S warning`, both
-  workflows pass `actionlint`, and the workflow YAML parses; these are static checks only and do not
-  replace running the Linux build on a Linux host.
+- Locally on Windows, the Linux build scripts and `AppRun` pass `shellcheck -x -S warning` and
+  `bash -n`, both workflows pass `actionlint`, and the workflow YAML parses. The first release
+  attempt (run `52333026032`) failed because `build_appimage.sh` rejected a PATH-resolved
+  `PYTHON=python`; commit `38e4348` fixed the check to use `command -v` (or `-x` for a path), and
+  the rerun `52333749432` succeeded.
 
-If you build on Linux, verify the produced AppImage/tarball/Flatpak on your target distribution
-and report results.
+If you build or run on Linux, verify the produced AppImage/tarball/Flatpak on your target
+distribution and report results.
 
 ## 1. Prerequisites
 
@@ -199,11 +215,15 @@ flatpak-builder-flatpak-pip-generator details for your environment, and record a
 ## 8. Release automation
 
 `.github/workflows/release.yml` job `linux` (`ubuntu-22.04`) installs the Qt runtime libraries,
-`.[build]`, and `appimagetool`, runs `bash packaging/linux/build_appimage.sh`, packages the tarball,
-checks that `dist/linux/ciphernest/ciphernest` is executable and the AppImage exists, uploads
-`CipherNest-linux` artifacts, and on `v*` tags attaches the AppImage and tarball to the GitHub
-release. `ci.yml` does not build Linux packages; it runs lint/type/security/unit/GUI tests on
-`ubuntu-latest` and a dependency audit.
+`.[build]`, and `appimagetool`, runs `PYTHON=python VERSION=$APP_VERSION bash
+packaging/linux/build_appimage.sh` (the script resolves `python` via `command -v`), packages the
+tarball, checks that `dist/linux/ciphernest/ciphernest` is executable, the AppImage exists, and
+the frozen executable's `--version` output is `CipherNest <version>`, writes
+the Linux `SHA256SUMS-*.txt` file, uploads `CipherNest-linux` artifacts, and on `v*` tags attaches the
+AppImage, tarball, and checksums to the GitHub release. Observed: job `Linux bundle and AppImage`
+succeeded in run `52333749432` and published the three assets listed above. `ci.yml` does not build
+Linux packages; it runs lint/type/security/unit/GUI tests on `ubuntu-latest` and a dependency
+audit.
 
 ## 9. Troubleshooting
 

@@ -29,7 +29,8 @@ milestone criteria and test gates are met.
 - [x] DEK rotation with crash-safe retention of old keys.
 - [x] System tray, start on login, lock on OS lock/suspend hooks (Windows; best-effort Linux).
 - [x] Encrypted vault settings + plain non-sensitive preferences.
-- [x] Windows PyInstaller onedir bundle built and smoke-tested locally; Inno Setup per-user installer (6.7.4) compiled and silent install/launch/uninstall smoke-tested locally; portable zip built and smoke-tested locally. Linux AppImage/Flatpak packaging files/scripts are written and statically checked but were not built on the Windows development host.
+- [x] Windows PyInstaller onedir bundle built and smoke-tested locally and in GitHub CI; Inno Setup per-user installer (6.7.4) compiled locally and by the GitHub release workflow, and silent install/launch/uninstall smoke-tested both locally and on the downloaded release asset; portable zip built and smoke-tested locally and published/download-verified from the release.
+- [x] Linux PyInstaller bundle, AppImage, and tarball built by the GitHub release workflow on Ubuntu 22.04 (release run `52333749432`) with a headless frozen `--version` smoke test and published checksummed downloads; real Linux desktop runtime verification and Flatpak builds remain unverified/not built.
 - [x] Full documentation, ADRs, screenshots from the running application, and project status documentation.
 
 ### 1.0.0 exit criteria
@@ -38,16 +39,21 @@ milestone criteria and test gates are met.
   holds.
 - Ruff, mypy, Bandit, and pip-audit pass with no unresolved critical/high findings.
 - Windows PyInstaller bundle, Inno Setup installer (silent install/launch/uninstall), and portable
-  zip build and pass smoke tests. Linux artifacts (PyInstaller bundle/AppImage/tarball/Flatpak)
-  remain unbuilt until a Linux runner builds them; CI/release workflow definitions cover the
-  reproducible build path when run on GitHub.
+  zip build and pass smoke tests locally and in the GitHub release workflow; downloaded release
+  assets were hash-verified and smoke-tested on Windows 11. Linux PyInstaller bundle, AppImage,
+  and tarball are built by the GitHub release workflow on Ubuntu 22.04 with a headless
+  `--version` smoke test and published with checksums (release run `52333749432`); Flatpak remains
+  unbuilt, and Linux GUI/tray/D-Bus/XDG-autostart behavior has not been manually verified on a
+  Linux desktop.
 - The `tests/security/` suite scans data files, WAL/SHM sidecars, logs, and backups for plaintext
   markers and blocks sockets/DNS during a full local lifecycle; generic-error tests pass.
 - Documentation status matches reality; no unimplemented feature is described as complete.
-- Remaining external release gates (not satisfied on the Windows dev host): Linux artifact builds
-  and smoke tests on Linux, green GitHub Actions runs, code-signed artifacts, clean-VM install
-  verification, independent security audit, and reproducible-build attestation. Project metadata
-  therefore stays at `Development Status :: 4 - Beta` until these are closed.
+- Remaining external release gates: manual Linux desktop verification of the published
+  AppImage/tarball, Flatpak build/publication, code-signed artifacts, clean-VM install verification,
+  independent security audit, reproducible-build attestation, and real-OS tray/session/autostart,
+  accessibility, and performance verification. Green GitHub Actions CI and release runs are now
+  satisfied (CI `52328743461`/`52333685835`; Release `52333749432`). Project metadata therefore
+  stays at `Development Status :: 4 - Beta` until these are closed.
 
 ## Release 1.1 — Hardening and polish (planned)
 

@@ -84,15 +84,37 @@ First release. Local-first, offline-by-default desktop password manager for Wind
   (`CipherNest-1.0.0-windows-x64-portable.zip`, 53,198,671 bytes); `dist/SHA256SUMS-windows-x64.txt`
   records their hashes. Frozen and installed GUI/`--version` smoke tests, silent install, and
   silent uninstall passed; details are in [docs/WINDOWS_BUILD.md](docs/WINDOWS_BUILD.md).
-- Linux PyInstaller/AppImage/tarball definitions are wired into the GitHub release workflow for a
-  Linux runner; the Flatpak manifest/script is not wired into CI. **None of the Linux artifacts
-  were built or smoke-tested** on the Windows development machine or anywhere in this delivery.
-- GitHub Actions workflows were linted locally but have not run on GitHub (no remote configured);
-  Windows artifacts are unsigned (expect SmartScreen warnings), and no independent security audit
-  or reproducible-build attestation exists. Project metadata therefore declares
-  `Development Status :: 4 - Beta` rather than Production/Stable until Linux artifacts are built
-  and verified on Linux, hosted CI runs green, artifacts are signed, and an independent review is
-  completed.
+- GitHub-hosted workflows ran on the public repository
+  `https://github.com/meetgajjar04/CipherNest` (created 2026-12-28):
+  - CI run `52328743461` on `main` (`403814c`) passed all jobs: Quality (ubuntu-latest), Quality
+    (windows-latest), Dependency audit, and Windows bundle smoke build (Ruff, format check, mypy,
+    Bandit, full pytest with the 80% branch-coverage gate, `pip-audit`, PyInstaller bundle +
+    `--version`).
+  - Release run `52333749432` on tag `v1.0.0` (`38e4348`) passed both the `Windows installer` and
+    `Linux bundle and AppImage` jobs and published the public release at
+    `https://github.com/meetgajjar04/CipherNest/releases/tag/v1.0.0` (title "CipherNest 1.0.0
+    (Beta)") with six assets: Windows setup 35,946,570 bytes (`e69b96b9…c6082`), Windows portable
+    zip 53,866,568 bytes (`260a969d…8978f`), Linux AppImage 80,992,760 bytes
+    (`ea436131…5d8533`), Linux tarball 87,859,682 bytes (`9f855396…a77411f`), and Windows/Linux
+    `SHA256SUMS-*.txt` files. Downloaded release assets were hash-verified; the Windows portable and
+    installer artifacts passed `--version`, GUI launch/close, and silent install/uninstall smoke
+    tests on Windows 11. The installer reports `NotSigned`.
+  - Earlier CI runs caught cross-platform issues that were fixed before release: the Linux CI
+    `ctypes.wintypes` test import and `ctypes.windll` mypy lookup (`c0abc16`, `f7e90e5`), and
+    cross-machine raster PNG/ICO differences from `generate_assets.py` (CI now verifies
+    byte-deterministic SVG/text outputs only, `403814c`). The first release attempt (`52333026032`)
+    failed in the Linux job because `build_appimage.sh` rejected a PATH-resolved `PYTHON=python`;
+    fixed in `38e4348` (use `command -v`/`-x`), the partial release/tag were deleted, and the tag
+    was recreated on the fixed commit.
+- Linux PyInstaller bundle, AppImage, and tarball are built and headless `--version`-smoke-tested
+  by the release workflow on `ubuntu-22.04`; real Linux desktop integration (GUI, tray, D-Bus
+  session hooks, XDG autostart, scaling, file modes) was not manually verified. The Flatpak
+  manifest/script is not wired into CI and remains unbuilt/unverified in 1.0.0.
+- Windows and Linux release artifacts are unsigned (expect SmartScreen warnings), and no
+  independent security audit or reproducible-build attestation exists. Project metadata therefore
+  declares `Development Status :: 4 - Beta` rather than Production/Stable until Linux builds are
+  manually verified on Linux desktops, Flatpak is built/validated, artifacts are code-signed, a
+  clean-VM check is done, and an independent review is completed.
 
 ### Known limitations and not included in 1.0.0
 

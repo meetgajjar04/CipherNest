@@ -10,13 +10,17 @@ Linux, built with Python 3.12 and PySide6. It keeps logins, secure notes, paymen
 identities, TOTP authenticators, custom records, and encrypted file attachments inside a
 single encrypted SQLite vault. There are no accounts, no telemetry, and no cloud service.
 
-> **Status: 1.0.0 public beta, unsigned builds.** Windows x64 downloads (installer, portable zip,
-> and SHA-256 checksums) are published on the [Releases page](https://github.com/meetgajjar04/CipherNest/releases).
-> No code-signing certificate is used yet, so Windows SmartScreen / "Unknown Publisher" warnings
-> are expected. On the Windows 11 development machine the full test and quality suite and local
-> PyInstaller/Inno Setup builds were verified; Linux artifacts are built in CI and are less
-> thoroughly verified (see below). Read [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the
-> evidence-backed state of every feature, platform, and packaging target.
+> **Status: 1.0.0 public beta, unsigned builds.** Release `v1.0.0` is published on the
+> [Releases page](https://github.com/meetgajjar04/CipherNest/releases/latest) with the Windows x64
+> installer, portable zip, experimental Linux AppImage/tarball, and SHA-256 checksums. GitHub Actions
+> CI passed on Windows and Ubuntu, and the tag-triggered release workflow built and published both
+> platforms (run `52333749432`). The downloaded Windows release artifacts were hash-verified and
+> smoke-tested on Windows 11 (portable `--version` and GUI launch/close, silent installer
+> install/`--version`/uninstall). Linux artifacts passed the CI build and a headless frozen
+> `--version` smoke test only; real Linux desktop integration remains unverified. No
+> code-signing certificate is used yet, so Windows SmartScreen / "Unknown Publisher" warnings are
+> expected. Read [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the evidence-backed state of
+> every feature, platform, and packaging target.
 >
 > Project metadata uses `Development Status :: 4 - Beta` until release artifacts are code-signed,
 > Linux builds have been manually smoke-tested on Linux desktops, and an independent security review
@@ -57,8 +61,9 @@ First run:
    a password in one place.
 
 The default data directory is `%LOCALAPPDATA%\CipherNest`. Set `CIPHERNEST_DATA_DIR` to use a
-different folder (for example on a portable drive). Linux users can run from source or use the
-Linux artifacts attached to a release; see [docs/LINUX_BUILD.md](docs/LINUX_BUILD.md).
+different folder (for example on a portable drive). Linux users can run from source or try the
+experimental AppImage/tarball attached to the release; see [docs/LINUX_BUILD.md](docs/LINUX_BUILD.md)
+for build steps, checksum verification, and the unverified Linux desktop behaviors.
 
 ## Highlights
 

@@ -241,17 +241,23 @@ coverage-enabled run exits non-zero if total branch coverage drops below 80%.
     `fail_under = 80`).
   - `audit` job on `ubuntu-latest`: `pip-audit --skip-editable`.
   - `package-windows` job (needs `quality`): reads the project version, regenerates assets and fails
-    on `git diff --exit-code -- assets src/ciphernest/assets packaging/linux/icons`, builds the
-    PyInstaller onedir bundle from `packaging/windows/CipherNest.spec`, checks
-    `dist\CipherNest\CipherNest.exe --version` exits 0 and prints `CipherNest <version>`, and
-    uploads the bundle artifact.
+    on `git diff --exit-code -- assets/icons assets/branding/ciphernest-icon.svg
+    assets/branding/ciphernest-logo.svg src/ciphernest/assets` (deterministic SVG/text outputs only;
+    raster PNG/ICO previews may differ slightly across machines), builds the PyInstaller onedir
+    bundle from `packaging/windows/CipherNest.spec`, checks `dist\CipherNest\CipherNest.exe
+    --version` exits 0 and prints `CipherNest <version>`, and uploads the bundle artifact.
 - `.github/workflows/release.yml`: release automation for Windows installer/portable/checksum and
   Linux AppImage/tarball/checksum artifacts on `v*` tags or manual dispatch (see
   [WINDOWS_BUILD.md](WINDOWS_BUILD.md) and [LINUX_BUILD.md](LINUX_BUILD.md)).
 - Locally, both workflow files pass `actionlint` 1.7.12 and PyYAML parsing; the Linux build scripts
-  and `AppRun` pass `shellcheck` 0.10.0 with `-x -S warning`. These are static checks only:
-  **GitHub Actions has not run from this local repository** (no remote configured), and Linux
-  artifacts have not been built here.
+  and `AppRun` pass `shellcheck` 0.10.0 with `-x -S warning`. **Both workflows also ran on GitHub
+  on 2026-12-28:** CI run `52328743461` (commit `403814c`) passed Quality on Ubuntu and Windows,
+  Dependency audit, and Windows bundle smoke build; CI run `52333685835` covers the tagged commit
+  `38e4348`; release run `52333749432` (tag `v1.0.0`) passed the Windows installer and Linux
+  bundle/AppImage jobs and published six assets. The Linux artifacts completed a headless frozen
+  `--version` smoke test in CI; Flatpak is not built in CI and no real Linux desktop run exists.
+  Full run/job timestamps, asset hashes, and download verification are in
+  [PROJECT_STATUS.md](PROJECT_STATUS.md) §4.6.
 - Coverage is reported with `branch = true`, `skip_covered = true`, and omissions `ui/themes.py`,
   `ui/icons.py`, `main.py`. The recorded 1.0.0 verification run and per-module gaps are listed in
   [PROJECT_STATUS.md](PROJECT_STATUS.md). A failing test, coverage below 80%, lint error, type error,
@@ -261,6 +267,13 @@ coverage-enabled run exits non-zero if total branch coverage drops below 80%.
   portable zip (53,198,671 bytes), and SHA-256 checksums. Silent install, installed `--version`/GUI
   launch/close, silent uninstall (preserving user data), and extracted portable-zip smoke tests all
   exited 0. Details and hashes are in [WINDOWS_BUILD.md](WINDOWS_BUILD.md).
+- The GitHub release run `52333749432` rebuilt the Windows assets independently (installer
+  35,946,570 bytes, portable zip 53,866,568 bytes, checksums; different hashes) and built the Linux
+  AppImage (80,992,760 bytes) and tarball (87,859,682 bytes). All four binaries were downloaded and
+  matched their attached checksum files and GitHub digests. The downloaded Windows portable zip and
+  installer passed the same `--version`/GUI/silent install/uninstall smoke checks; the downloaded
+  Linux binaries were not run on this Windows host. Linux desktop, tray, D-Bus, XDG-autostart, and
+  scaling behavior remain manually unverified; Flatpak remains unbuilt.
 
 ## 9. Manual Verification Checklist (Release)
 

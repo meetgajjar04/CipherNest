@@ -23,21 +23,23 @@ limits are documented in [SECURITY_LIMITATIONS.md](SECURITY_LIMITATIONS.md) and
 | Workflow / Linux script static checks | **Pass** | `actionlint` exit 0 on both workflows; `shellcheck -x -S warning` exit 0 on Linux build scripts and `AppRun`; PyYAML parse OK |
 | Generated assets | **Current on the dev host; SVG/text verified cross-machine** | `scripts/generate_assets.py` exit 0; all 132 files hash-identical before/after locally. On the GitHub Windows runner, rasterized PNG/ICO previews (16/256/512 px and logo lockups) regenerated with slightly different bytes, so CI checks only the byte-deterministic SVG/text outputs (see §2.4 and `WINDOWS_BUILD.md` §3) |
 | Screenshots | **Captured** | 13 PNGs in `docs/screenshots/` from an isolated demo vault (`scripts/capture_screenshots.py`) |
-| Windows PyInstaller bundle | **Built + smoke-tested** | Clean rebuild exit 0; 258 files / 129,613,294 bytes; `CipherNest.exe` 6,797,344 bytes; `--version` exit 0; GUI launched and closed cleanly (§4.1) |
-| Windows Inno Setup installer | **Built + smoke-tested (unsigned)** | Inno Setup 6.7.4 compile exit 0; `CipherNest-1.0.0-Setup.exe` 37,376,537 bytes; silent per-user install, installed `--version`/GUI, silent uninstall all passed (§4.2) |
-| Windows portable zip | **Built + smoke-tested** | 53,198,671 bytes, 262 zip entries; extracted `--version` and GUI smoke exit 0; SHA-256 checksums written (§4.3) |
-| Linux PyInstaller bundle / AppImage / tarball | **Defined + statically checked, not built** | Must be built on Linux; `packaging/linux/` scripts/spec + `release.yml` Linux job; not run on this Windows host |
+| Windows PyInstaller bundle | **Built + smoke-tested locally and in GitHub CI** | Local: clean rebuild exit 0; 258 files / 129,613,294 bytes; `CipherNest.exe` 6,797,344 bytes; `--version` exit 0; GUI launched and closed cleanly (§4.1). CI bundle smoke job passed in runs `52328743461` and `52333685835` |
+| Windows Inno Setup installer | **Built + smoke-tested locally and by release workflow (unsigned)** | Local: Inno Setup 6.7.4 compile exit 0; `CipherNest-1.0.0-Setup.exe` 37,376,537 bytes; silent per-user install, installed `--version`/GUI, silent uninstall passed (§4.2). Published asset from release run `52333749432`: 35,946,570 bytes, SHA-256 `e69b96b9…c6082`; downloaded copy verified/smoke-tested (§4.6) |
+| Windows portable zip | **Built + smoke-tested locally and by release workflow** | Local: 53,198,671 bytes, 262 zip entries; extracted `--version` and GUI smoke exit 0 (§4.3). Published asset from release run `52333749432`: 53,866,568 bytes, SHA-256 `260a969d…8978f`; downloaded copy verified/smoke-tested (§4.6) |
+| Linux PyInstaller bundle / AppImage / tarball | **Built by release workflow + headless `--version` smoke; desktop runtime unverified** | Release run `52333749432` on `ubuntu-22.04`: AppImage `CipherNest-1.0.0-x86_64.AppImage` 80,992,760 bytes, SHA-256 `ea436131…5d8533`; tarball `CipherNest-1.0.0-linux-x86_64.tar.gz` 87,859,682 bytes, SHA-256 `9f855396…a77411f`; frozen `dist/linux/ciphernest/ciphernest --version` passed in CI; no Linux desktop run attempted (§4.4) |
 | Flatpak manifest and script | **Defined, unverified** | `packaging/linux/flatpak/` + `build_flatpak.sh`; not built or smoke-tested, not wired into CI |
-| GitHub Actions workflows | **Authored + statically checked, not run remotely** | `.github/workflows/ci.yml`, `release.yml`; no remote/run history from this local repository |
+| GitHub Actions workflows | **Run on GitHub — CI and release passed** | CI `52328743461` (commit `403814c`) and `52333685835` (commit `38e4348`): Quality Windows + Ubuntu, Dependency audit, Windows bundle smoke build all `success`. Release `52333749432` (tag `v1.0.0`): Windows installer + Linux bundle/AppImage jobs `success`; 6 assets attached to public release (§4.6) |
 | Documentation, ADRs, policies, changelog | **Delivered** | `docs/`, `docs/adr/`, `README.md`, `SECURITY.md`, `CONTRIBUTING.md`, `CHANGELOG.md` |
-| Git history | **Local commits** | See `git log`; no remote configured/pushed |
+| Git history | **Public GitHub repository + release** | `https://github.com/meetgajjar04/CipherNest`, branch `main`, tag `v1.0.0` at `38e4348`; release published 2026-12-28T16:13:12Z |
 
-**Release readiness verdict:** The application source and its local Windows delivery path have
-passed every automated, static, and local packaging check available on this host. CipherNest is
-**not claimed as Production/Stable**: Linux artifacts have not been built or smoke-tested on Linux,
-GitHub Actions has not run, release artifacts are unsigned, real-OS integrations and
-accessibility/performance targets lack real-OS/benchmark verification, and no independent security
-audit or reproducible-build attestation exists. `pyproject.toml` therefore declares
+**Release readiness verdict:** CipherNest 1.0.0 is published as a **public Beta**: automated
+tests/quality gates pass on Windows and Ubuntu (GitHub CI), the release workflow builds and
+publishes Windows and Linux artifacts, and the downloaded Windows release assets were hash-verified
+and smoke-tested on Windows 11. CipherNest is still **not claimed as Production/Stable**: release
+artifacts are unsigned, Linux artifacts have only a CI build + headless `--version` check (no real
+Linux desktop run), Flatpak is unbuilt, real-OS integrations and accessibility/performance targets
+lack real-OS/benchmark verification, no clean-VM install or independent security audit exists, and
+there is no reproducible-build attestation. `pyproject.toml` therefore declares
 `Development Status :: 4 - Beta` until those external gates are closed.
 
 ## 2. Automated Tests and Coverage
@@ -52,7 +54,9 @@ Command (from the repository root, `QT_QPA_PLATFORM=offscreen`):
 
 Result: 420 passed in 1115.26 s (0:18:35), exit code 0 (including the `fail_under = 80` coverage gate). This is the
 final product-code state, including the Windows session-filter null-pointer guard and all new
-unit/security tests.
+unit/security tests. The GitHub-hosted `Quality` jobs (which run the same pytest command with
+coverage on `ubuntu-latest` and `windows-latest`, plus Ruff, format check, mypy, and Bandit) also
+passed in CI run `52328743461` (and the follow-up run on the tagged commit; see §4.6).
 
 - **25 test modules**, **329 test functions**, **420 collected cases** (parametrization adds cases).
 - By layer: **unit 236**, **integration 88**, **GUI 72**, **security 24** collected cases.
@@ -137,12 +141,20 @@ coverage-enabled pytest run exits non-zero below 80%.
 - **GUI worker path:** GUI tests run submissions inline with `TaskRunner(synchronous_runner=True)`;
   the real `QThreadPool` hand-off and UI-thread callbacks are tested in `tests/unit/test_worker.py`
   but not end-to-end through every GUI dialog.
-- **Clean-VM verification:** installer install/launch/uninstall was smoke-tested in an isolated
-  temp directory on the development host, not in a fresh Windows VM or on another machine.
+- **Clean-VM verification:** local and downloaded CI-built installers were smoke-tested in
+  isolated temp directories on this development host, not in a fresh Windows VM or on another
+  machine.
 - **No contrast/DPI accessibility audit or 5,000-record performance benchmark.**
-- **Linux packages and hosted CI:** no Linux bundle/AppImage/tarball/Flatpak was built or run here;
-  Flatpak is not wired into CI; GitHub Actions workflows have not run from this local repository
-  (only static validation with `actionlint`, `shellcheck`, PyYAML, and local script checks).
+- **Linux packages and runtime:** the GitHub release workflow built the Linux PyInstaller bundle,
+  AppImage, and tarball on `ubuntu-22.04` and ran a headless frozen `--version` check (release run
+  `52333749432`), and the Ubuntu quality job ran the automated test suite. No Linux desktop session
+  was exercised, Flatpak is not built or wired into CI, and the downloaded Linux binaries were not
+  executed on this Windows host.
+- **Hosted CI history:** quality/audit/bundle jobs ran on GitHub for `main`; see §4.6 for run IDs
+  and job results. The first CI run failed on cross-platform issues (Windows-only `ctypes.wintypes`
+  test import and `ctypes.windll` mypy lookup); fixed in commits `c0abc16` and `f7e90e5`. The
+  second run's quality jobs passed but the Windows bundle smoke job failed on cross-machine raster
+  asset differences; fixed in `403814c` by verifying deterministic SVG/text assets only.
 - **No live HIBP calls in automated tests** (all HTTP is faked). A manual live probe on 2026-12-26
   called `BreachChecker(timeout=15.0).count_for_password("password")` and returned `52,373,976`
   (exit 0), exercising only the 5-character SHA-1 prefix request against the real service.
@@ -169,6 +181,9 @@ coverage-enabled pytest run exits non-zero below 80%.
 | `actionlint .github/workflows/ci.yml .github/workflows/release.yml` | exit 0 (actionlint 1.7.12) |
 | `shellcheck -x -S warning packaging/linux/build_appimage.sh packaging/linux/build_flatpak.sh` and `shellcheck -s sh packaging/linux/AppRun` | exit 0 (shellcheck 0.10.0) |
 | PyYAML `safe_load` on both workflow files | exit 0 (`yaml_parse_ok`) |
+| GitHub Actions CI run `52328743461` (push `403814c`, 2026-12-28) | **success** — Dependency audit (24 s), Quality (ubuntu-latest), Quality (windows-latest, 20m43s), Windows bundle smoke build; run `https://github.com/meetgajjar04/CipherNest/actions/runs/52328743461` |
+| GitHub Actions CI run `52333685835` (push `38e4348`, 2026-12-28) | **success** — Dependency audit (21 s), Quality (ubuntu-latest, 13m54s), Quality (windows-latest, 16m11s), Windows bundle smoke build (1m42s); all four jobs succeeded; `https://github.com/meetgajjar04/CipherNest/actions/runs/52333685835` |
+| GitHub Actions Release run `52333749432` (tag `v1.0.0`, 2026-12-28) | **success** — Windows installer and Linux bundle/AppImage jobs both succeeded; 6 release assets published (§4.6) |
 
 `pip-audit` depends on live vulnerability data and the environment's installed dependency set at
 the time it runs; re-run it for each release. Bandit warnings above are comments such as
@@ -204,6 +219,10 @@ project dependencies.
     removed afterward.
 - Built with PyInstaller 6.22.3 on Python 3.12.4, Windows 11 Pro x64. It is **unsigned**;
   SmartScreen/Unknown Publisher warnings are expected.
+- **GitHub CI:** the `Windows bundle smoke build` job (`package-windows`, needs `quality`) built the
+  bundle from the same spec and passed the `--version` check in CI runs `52328743461` and
+  `52333685835`, uploading `CipherNest-windows-bundle` artifacts. The release workflow (`windows`
+  job) ran the same build and published the installer and portable zip in run `52333749432` (§4.6).
 
 ### 4.2 Windows installer — built and smoke-tested (unsigned)
 
@@ -236,8 +255,11 @@ project dependencies.
   configured `CIPHERNEST_DATA_DIR`).
 - `.github/workflows/release.yml` automates the same compile on `windows-latest` (locating `ISCC.exe`
   in Program Files (x86), Program Files, or the per-user Programs directory and installing Inno
-  Setup via Chocolatey only if missing), but that workflow has not run on GitHub from this local
-  repository. Artifacts are unsigned.
+  Setup via Chocolatey only if missing). It ran successfully in release run `52333749432`; the
+  published installer is `CipherNest-1.0.0-Setup.exe`, 35,946,570 bytes, SHA-256
+  `e69b96b9867a1f8a183ca3d0468693e9edfdc8aa7b7e0752887159e5ba4c6082`. The downloaded release asset
+  was verified and smoke-tested on 2026-12-28 (§4.6). Artifacts are unsigned
+  (`Get-AuthenticodeSignature` reports `NotSigned`).
 
 ### 4.3 Windows portable zip — built and smoke-tested
 
@@ -255,30 +277,49 @@ c4d01c8bc624b01d089e91f83ad6976223cc3e44718d9da579614d6c1b0578b4  CipherNest-1.0
 eb55cfeb41e5e191dda108f30cc520be2f5b8e72e114bcc021ab74bebd4e5b50  CipherNest.exe
 ```
 
-These hashes identify the local unsigned development build; CI rebuilds produce new hashes and
-write their own checksum file via `release.yml`.
+These hashes identify the local unsigned development build. The GitHub release workflow rebuilt the
+installer, portable zip, and checksum file independently in run `52333749432`, producing different
+hashes (published files in §4.6). The downloaded release portable zip was extracted and
+smoke-tested: 326 extracted files/directories, `CipherNest.exe --version` printed `CipherNest 1.0.0`
+(exit 0), and the GUI launched against an isolated `CIPHERNEST_DATA_DIR`, showed the window title
+`CipherNest`, and exited 0 on `CloseMainWindow()` with no leftover process.
 
-### 4.4 Linux bundle, AppImage, tarball, Flatpak — defined and statically checked, not built
+### 4.4 Linux bundle, AppImage, tarball — built by release workflow; Flatpak unbuilt
 
 - Linux build definitions exist: `packaging/linux/CipherNest.spec`, `build_appimage.sh`,
   `build_flatpak.sh`, `AppRun`, desktop/metainfo files, hicolor icons, and the Flatpak manifest
   `packaging/linux/flatpak/org.ciphernest.CipherNest.yml`.
-- **None were built or smoke-tested** in this delivery because the verification host is Windows.
-  No Linux artifacts exist in `dist/`.
-- Static validation: `shellcheck 0.10.0` passes on `build_appimage.sh`, `build_flatpak.sh`
-  (`-x -S warning`), and `AppRun` (`-s sh`); `actionlint 1.7.12` passes on both workflows; workflow
-  YAML parses. Fixes made: `build_appimage.sh` now exports `ARCH` (so `appimagetool` and the output
-  filename see the same value instead of shellcheck SC2097/SC2098), and `build_flatpak.sh` no longer
-  defines an unused `REQUIREMENTS` variable (SC2034).
-- `.github/workflows/release.yml` (Linux job on `ubuntu-22.04`) reads/validates the project version,
-  installs Qt runtime libraries and `appimagetool`, runs `VERSION="$APP_VERSION" bash
-  packaging/linux/build_appimage.sh`, creates the versioned portable tarball, checks that the frozen
-  executable is executable and the AppImage exists, writes `SHA256SUMS-*.txt` for the platform, and
-  uploads/attaches artifacts. Flatpak is not part of that workflow.
-- Linux runtime behavior (Qt libraries, D-Bus ScreenSaver/logind hooks, XDG autostart, tray host
-  support, private file modes) is untested on Linux here; the Python adapters are unit-tested with
-  fakes in `tests/unit/test_platform_layer.py`; see [LINUX_BUILD.md](LINUX_BUILD.md) and
+- **GitHub release workflow run `52333749432` (2026-12-28, `ubuntu-22.04`, tag `v1.0.0`) succeeded**
+  for the `Linux bundle and AppImage` job (16:10:53–16:13:36 UTC). It validated the version/tag,
+  installed the Qt runtime libraries, `.[build]`, and `appimagetool`, ran
+  `VERSION=$APP_VERSION PYTHON=python bash packaging/linux/build_appimage.sh`, packaged the
+  tarball, asserted the frozen `dist/linux/ciphernest/ciphernest --version` printed
+  `CipherNest 1.0.0`, wrote the Linux `SHA256SUMS-*.txt` file, uploaded the `CipherNest-linux`
+  artifact, and attached the AppImage, tarball, and checksum file to the GitHub release.
+- Published release assets (downloaded and SHA-256-verified against the attached checksum file on
+  2026-12-28; GitHub asset digests also match):
+
+| Asset | Size (bytes) | SHA-256 |
+|-------|-------------:|---------|
+| `CipherNest-1.0.0-x86_64.AppImage` | 80,992,760 | `ea436131dea55f78c5981b20142a8df2fc6e65bb42b08ff6eb5b7865015d8533` |
+| `CipherNest-1.0.0-linux-x86_64.tar.gz` | 87,859,682 | `9f855396cc3237502e56509a1d557be5196f2779b5dc7430d8003f06aa77411f` |
+
+- **Failed first release attempt:** run `52333026032` failed in this job because
+  `build_appimage.sh` rejected the PATH command name `PYTHON=python` ("Python interpreter not found
+  at python"). Fixed in commit `38e4348` by resolving `PYTHON` with `command -v` (or `-x` for a
+  path); the partial release and tag were deleted, the tag was re-created on `38e4348`, and rerun
+  `52333749432` succeeded. `shellcheck -x -S warning`, `shellcheck -s sh AppRun`, and `bash -n`
+  pass locally.
+- **Not verified at runtime:** the Linux host used for development is Windows, so the Linux GUI,
+  AppImage FUSE/extraction startup, tray host, D-Bus ScreenSaver/logind hooks, XDG autostart,
+  private file modes, and display scaling were not exercised on a Linux desktop. The downloaded
+  Linux binaries were not run on this Windows host (only the CI runner executed the frozen
+  `--version` check). The Python adapters are unit-tested with fakes in
+  `tests/unit/test_platform_layer.py`; see [LINUX_BUILD.md](LINUX_BUILD.md) and
   [SECURITY_LIMITATIONS.md](SECURITY_LIMITATIONS.md) §11.
+- **Flatpak:** manifest and `build_flatpak.sh` remain defined-but-unbuilt and are not wired into
+  CI. Static fixes from local validation: `build_appimage.sh` exports `ARCH` (shellcheck
+  SC2097/SC2098), and `build_flatpak.sh` no longer defines an unused `REQUIREMENTS` variable (SC2034).
 
 ### 4.5 Packaging metadata and CI definitions
 
@@ -289,8 +330,9 @@ write their own checksum file via `release.yml`.
   `[tool.coverage.report] fail_under = 80`. Package data includes `assets/*.txt`,
   `assets/icons/*.svg`, `assets/branding/*.svg`, and `py.typed`.
 - `.github/workflows/ci.yml`: `quality` (Windows + Ubuntu: Ruff, mypy, Bandit, pytest with
-  branch-coverage gate), `audit` (`pip-audit`), `package-windows` (asset diff check, PyInstaller
-  bundle, `--version` exit-code + stdout version check, artifact upload).
+  branch-coverage gate), `audit` (`pip-audit`), `package-windows` (asset check limited to
+  deterministic SVG/text outputs, PyInstaller bundle, `--version` exit-code + stdout version check,
+  artifact upload).
 - `.github/workflows/release.yml`: `windows` job (version/tag consistency,
   bundle + `--version` smoke, Inno Setup discovery/compile, portable zip, `SHA256SUMS-*.txt` platform
   checksum file, artifact upload, release attachment on `v*` tags) and `linux` job (version/tag
@@ -300,10 +342,63 @@ write their own checksum file via `release.yml`.
   detection, Ruff lint/format, local mypy (`python -m mypy src/ciphernest`), and a pre-push hook
   running `python -m pytest -q tests/unit tests/security`. Config validated and all hooks passed
   locally.
-- Workflows were **not executed on GitHub** from this local repository (no remote configured; `gh`
-  not authenticated); statically they pass `actionlint`, `shellcheck` (for embedded scripts), and
-  YAML parsing. Treat the first GitHub Actions run as the remaining verification step for CI
-  definitions.
+- Both workflows pass `actionlint 1.7.12`, `shellcheck`, and PyYAML parsing locally, and have now
+  **run on GitHub**; see §4.6 for run IDs and outcomes.
+
+### 4.6 GitHub-hosted CI and v1.0.0 release evidence
+
+Repository: `https://github.com/meetgajjar04/CipherNest` (public; branch `main`; tag `v1.0.0` at
+commit `38e4348`). All runs below were observed on 2026-12-28 via the GitHub API/`gh run view`.
+
+| Workflow run | Ref | Result | Jobs |
+|--------------|-----|--------|------|
+| CI `52328743461` | `main` @ `403814c` | **success** (23m18s) | Dependency audit `success`; Quality (ubuntu-latest) `success` (15:43:02–15:57:13 UTC); Quality (windows-latest) `success` (15:42:57–16:03:40 UTC); Windows bundle smoke build `success` (16:03:44–16:06:11 UTC) |
+| CI `52333685835` | `main` @ `38e4348` | **success** (17m58s) | Dependency audit `success` (16:10:33–16:10:54 UTC); Quality (ubuntu-latest) `success` (16:10:33–16:24:27 UTC); Quality (windows-latest) `success` (16:10:28–16:26:39 UTC); Windows bundle smoke build `success` (16:26:41–16:28:23 UTC) |
+| Release `52333749432` | tag `v1.0.0` @ `38e4348` | **success** | Windows installer `success` (16:10:48–16:13:16 UTC); Linux bundle and AppImage `success` (16:10:53–16:13:36 UTC) |
+
+Earlier failed runs (for transparency): CI `52324075886` (Ubuntu quality failed on cross-platform
+`ctypes.wintypes`/`ctypes.windll`), CI `52324568306` (Ubuntu/Windows quality + audit passed, Windows
+bundle smoke failed because rasterized PNG/ICO previews regenerated by `generate_assets.py` differed
+byte-wise on the GitHub runner), and Release `52333026032` (Windows installer job succeeded and
+attached three assets to a release, Linux job failed because `build_appimage.sh` rejected
+`PYTHON=python`; the partial release and tag were deleted and the tag recreated on the fixed commit).
+
+**Published GitHub Release:** `https://github.com/meetgajjar04/CipherNest/releases/tag/v1.0.0`
+(title `CipherNest 1.0.0 (Beta)`, `draft=false`, `prerelease=false`, published
+`2026-12-28T16:13:12Z`, body last updated `2026-12-29T15:58:16Z` after the workflow's
+auto-generated commit-list notes were replaced with download/checksum/verification/limitations
+notes, including the final CI run result). Assets
+observed via the GitHub API and downloaded into a temp directory for verification:
+
+| Asset | Size (bytes) | SHA-256 (attached checksum file and GitHub digest) |
+|-------|-------------:|----------------------------------------------------|
+| `CipherNest-1.0.0-Setup.exe` | 35,946,570 | `e69b96b9867a1f8a183ca3d0468693e9edfdc8aa7b7e0752887159e5ba4c6082` |
+| `CipherNest-1.0.0-windows-x64-portable.zip` | 53,866,568 | `260a969df45e47098f8084ffe04efa499dbefac9bd4f6f9effe3d60fd908978f` |
+| SHA256SUMS-windows-x64.txt | 203 | `7dd4987e17319cb358b10009d7b4a2e9466f061b28dbf5874b44fe223ea91c27` |
+| `CipherNest-1.0.0-x86_64.AppImage` | 80,992,760 | `ea436131dea55f78c5981b20142a8df2fc6e65bb42b08ff6eb5b7865015d8533` |
+| `CipherNest-1.0.0-linux-x86_64.tar.gz` | 87,859,682 | `9f855396cc3237502e56509a1d557be5196f2779b5dc7430d8003f06aa77411f` |
+| SHA256SUMS-linux-x86_64.txt | 202 | `a1ada51171676cf2f8cf841f2b8ba7e982a0b5c219e95bb43ad90569e8c2fbe7` |
+
+Post-release verification performed on the downloaded assets (Windows 11 host, 2026-12-28):
+
+- `gh release download v1.0.0` fetched all six assets; local `Get-FileHash -Algorithm SHA256`
+  matched both checksum files for all four binary artifacts; each binary's hash matched the
+  GitHub-reported `sha256:` digest.
+- `Get-AuthenticodeSignature` on `CipherNest-1.0.0-Setup.exe` returned `NotSigned`.
+- Portable zip extracted with `Expand-Archive` (326 extracted files/directories): `CipherNest.exe
+  --version` → exit 0, stdout `CipherNest 1.0.0`, empty stderr. Launched the extracted GUI with a
+  fresh `CIPHERNEST_DATA_DIR`: window title `CipherNest` appeared, `CloseMainWindow()` exited 0,
+  `logs\ciphernest.log` recorded controller started/stopped, `vault.sqlite3` created, no leftover
+  `CipherNest` process.
+- Installer silent per-user install (`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER
+  /NOICONS /DIR=<temp>`) → exit 0, 300 installed files; installed `CipherNest.exe --version` → exit
+  0, stdout `CipherNest 1.0.0`; silent uninstall (`unins000.exe /VERYSILENT /SUPPRESSMSGBOXES
+  /NORESTART`) → exit 0 and the install directory was removed.
+- Linux assets were downloaded and checksum-verified only; they were built and headless
+  `--version`-smoke-tested on `ubuntu-22.04` in CI, not run on a Linux desktop.
+
+Artifacts remain **unsigned**; the release is labeled Beta, and `Development Status :: 4 - Beta`
+stays in `pyproject.toml`.
 
 ## 5. Feature Implementation Status
 
@@ -347,8 +442,11 @@ These items are **not** present or **not verified** and must not be described as
   security audit, and a bug bounty. See [ROADMAP.md](ROADMAP.md) for planned releases.
 - A `--data-dir` CLI flag (does not exist). Use the `CIPHERNEST_DATA_DIR` environment variable to
   point at another data directory. The closed CLI is `--version` and `--minimized`.
-- Linux PyInstaller bundle, AppImage, tarball, and Flatpak builds/smoke tests (must run on Linux);
-  green GitHub Actions runs; clean-VM installer/upgrade verification.
+- Flatpak build/smoke test and publication (manifest/script provided but not wired into CI); real
+  Linux desktop verification of the CI-built AppImage/tarball (GUI, tray, D-Bus hooks, XDG
+  autostart, file modes, scaling); clean-VM installer/upgrade verification. The Linux PyInstaller
+  bundle, AppImage, tarball, and hosted CI/release runs are no longer unbuilt/unrun: they completed
+  in release run `52333749432` with a headless frozen `--version` smoke test only.
 - Real-OS automation of tray menus, login-time autostart, session-lock/suspend notification
   delivery, Linux D-Bus/XDG runtime behavior, real Windows ACL hardening, contrast/DPI accessibility
   audits, and a 5,000-record performance benchmark.
@@ -357,10 +455,11 @@ These items are **not** present or **not verified** and must not be described as
 - Automated live HIBP tests (all tests use fakes; one manual live probe is recorded in §2.4).
 - Automatic cleanup of orphan `.cnatt` files (deleting a record/attachment removes known blobs;
   orphaned files are ignored by design and not garbage-collected).
-- Code-signed release artifacts (Windows installer/executable remain unsigned, so SmartScreen /
-  Unknown Publisher warnings apply).
-- Independent third-party security audit, reproducible-build attestation, and guaranteed release
-  publishing automation executed on GitHub.
+- Code-signed release artifacts (the published Windows installer/executable remain unsigned;
+  `Get-AuthenticodeSignature` reports `NotSigned`, so SmartScreen / Unknown Publisher warnings
+  apply).
+- Independent third-party security audit and reproducible-build attestation (the v1.0.0 release was
+  published by the GitHub Actions release workflow, but builds are not reproducible/attested).
 
 ## 7. Security Posture and Limitations (Short Form)
 
@@ -396,8 +495,10 @@ These items are **not** present or **not verified** and must not be described as
   implemented or claimed.
 - **Supply chain / release:** unsigned artifacts, no independent audit, no SBOM/signing policy in
   1.0.0; `pip-audit` reflects the environment at run time.
-- **Platform:** no security claims are made about the untested Linux runtime/build paths beyond the
-  shared Python code exercised on Windows and adapter-level fake tests.
+- **Platform:** Linux artifacts are built and headless `--version`-smoke-tested in CI, and the
+  shared Python test suite runs on Ubuntu. No Linux desktop runtime security claims are made beyond
+  those checks and adapter-level fake tests; tray/D-Bus/XDG-autostart/file-mode/scaling behavior on
+  real Linux desktops remains unverified, and Flatpak is unbuilt.
 
 Full details and mitigations: [SECURITY_ARCHITECTURE.md](SECURITY_ARCHITECTURE.md),
 [THREAT_MODEL.md](THREAT_MODEL.md), [SECURITY_LIMITATIONS.md](SECURITY_LIMITATIONS.md),
@@ -422,10 +523,15 @@ Full details and mitigations: [SECURITY_ARCHITECTURE.md](SECURITY_ARCHITECTURE.m
   `scripts/capture_screenshots.py` against a throwaway demo vault with fabricated data.
 - Generated assets: 132 files across `assets/` (branding PNG/SVG/ICO), `src/ciphernest/assets/`
   (icons, branding SVG, EFF wordlist + license), and `packaging/linux/icons/` (hicolor PNGs).
+  SVG/text outputs are byte-deterministic and verified in CI; raster PNG/ICO previews matched on the
+  dev host but differed slightly on the GitHub Windows runner (not used by the CI asset check).
 - Tests: 25 modules / 329 test functions / 420 collected cases under `tests/unit`,
   `tests/integration`, `tests/gui`, and `tests/security`.
-- Git: local commits on `main`; build outputs (`build/`, `dist/`), `.venv/`, caches, `.coverage`,
-  `.hypothesis/`, and any vault/backup/export files are ignored.
+- Git/release: public repository `https://github.com/meetgajjar04/CipherNest`, `main` branch, tag
+  `v1.0.0` (annotated, commit `38e4348`), GitHub Release `v1.0.0` published 2026-12-28 with six
+  assets and custom Beta/download/checksum/limitations notes (§4.6). Build outputs (`build/`,
+  `dist/`), `.venv/`, caches, `.coverage`, `.hypothesis/`, and any vault/backup/export files are
+  ignored.
 
 ## 9. How to Reproduce the Checks
 
@@ -450,6 +556,7 @@ $env:QT_QPA_PLATFORM = "offscreen"
 .\.venv\Scripts\pre-commit.exe run --all-files
 
 .\.venv\Scripts\python.exe scripts\generate_assets.py
+git diff --exit-code -- assets/icons assets/branding/ciphernest-icon.svg assets/branding/ciphernest-logo.svg src/ciphernest/assets
 
 # Windows bundle + version smoke (stdout redirected because the exe is windowed)
 .\.venv\Scripts\pyinstaller.exe --noconfirm --clean --distpath dist --workpath build\pyinstaller packaging\windows\CipherNest.spec
