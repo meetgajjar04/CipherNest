@@ -261,4 +261,4 @@ def test_main_version_flag_prints_version_without_starting_qt(
     from ciphernest.main import main
 
     assert main(["--version"]) == 0
-    assert "CipherNest 1.0.0" in capsys.readouterr().out
+    assert "CipherNest 1.0.1" in capsys.readouterr().out

@@ -1,6 +1,6 @@
 # CipherNest — UI/UX Specification
 
-Status: describes the implemented 1.0.0 PySide6 interface (`src/ciphernest/ui/`). Where this document
+Status: describes the implemented 1.0.1 PySide6 interface (`src/ciphernest/ui/`). Where this document
 and the code differ, the code is authoritative; screenshots in [`screenshots/`](screenshots/) are
 renders of the real application.
 
@@ -45,9 +45,14 @@ Typography: system UI stack selected at startup (`Segoe UI Variable Text`, `Sego
 `Ubuntu`, `Noto Sans`, `DejaVu Sans`). Base 10 pt (~13–14 px); page title 24–26 px semibold; card
 headings 13–15 px semibold; captions 11–12 px. Monospace stack (`Cascadia Mono`, `Consolas`,
 `JetBrains Mono`, `DejaVu Sans Mono`) for passwords, TOTP codes, recovery key, and generated output.
-Corner radii: cards 16 px, inputs/buttons 10 px, chips 999 px, dialogs 18 px. Spacing grid 4/8/12/16/24.
-Themes are defined in `ui/themes.py` (dark, light, and system-resolved dark/light); QSS is applied
-application-wide.
+Corner radii: cards 16 px, inputs/buttons 10 px, chips 12–14 px (fixed pill radii; oversized
+`999px` values are avoided because Qt renders them as square corners), toasts 18 px, dialogs 18 px.
+Spacing grid 4/8/12/16/24. Themes are defined in `ui/themes.py` (dark, light, and system-resolved
+dark/light); QSS is applied application-wide. QSS styles native `QCheckBox` indicators and
+`QComboBox`/`QSpinBox` arrow subcontrols with packaged SVG glyphs in
+`src/ciphernest/assets/widgets/` (dark and light variants) so those controls stay visible under
+both themes. Unlocked pages keep 28 px outer side margins, with 8 px inner right padding inside
+scroll areas so content clears the 10 px scrollbar and aligns with the top bar.
 
 ## 3. Window and Navigation
 
@@ -81,7 +86,8 @@ application-wide.
 
 ### 4.2 First-time setup (steps 1–2)
 
-- Step indicator chips "1 Password" → "2 Recovery key".
+- Step indicator chips "1 Password" → "2 Recovery key"; pills keep a compact fixed size so the active
+  step renders as a rounded capsule.
 - Step 1 "Create your master password": Master password and Confirm password fields (masked,
   reveal toggle), live `StrengthMeter` (zxcvbn label/feedback), policy hint ("At least 12
   characters…"), inline error text, `Back` and `Continue`. `Continue` validates locally with
@@ -132,12 +138,14 @@ application-wide.
   (`Auth` matches authenticator items and logins that carry a TOTP configuration). Attachments scope
   lists attachment rows (filename, parent title, size).
 - List rows show type icon, title, non-secret subtitle (username, URL host, cardholder,
-  issuer/account, or "Secure note"), favorite star, and tags. Empty states cover no items, no search
-  results, no favorites, and no attachments.
+  issuer/account, or "Secure note"), favorite star, and tags. Long titles, subtitles, and tag lines
+  ellipsize with `…` instead of hard-clipping; the full text remains available in tooltips. Empty
+  states cover no items, no search results, no favorites, and no attachments.
 - Right detail panel:
   - No selection: empty state ("Select an item…" / attachment hint).
-  - Record header: type badge, selectable title, favorite toggle (`Add to favorites` /
-    `Remove from favorites`), `Edit item`, and `Delete item` icon buttons.
+  - Record header: compact left-aligned type badge pill (not a full-width bar), selectable title,
+    favorite toggle (`Add to favorites` / `Remove from favorites`), `Edit item`, and `Delete item`
+    icon buttons.
   - Field rows show a label, value, and copy icon for non-secret values. Concealed rows (login
     password, card number, CVV, ID number, TOTP secret, concealed custom fields) show 12 bullet
     characters by default with `Reveal`/`Hide` and a copy icon that uses the guarded clipboard.
@@ -262,7 +270,7 @@ Header "Settings" with tabs: **General**, **Security**, **Backup & Restore**, **
   and `Export vault as JSON.`; each opens `ExportDialog` with a re-authentication password field,
   destination chooser, `Export plaintext file` danger button, and a success warning toast. Exports
   never run automatically.
-- **About:** brand mark, name, "Version 1.0.0 · MIT License", description, "BUILT WITH" stack
+- **About:** brand mark, name, "Version 1.0.1 · MIT License", description, "BUILT WITH" stack
   (Python 3.12+, PySide6/Qt 6, SQLite with application-level AES-256-GCM, Argon2id, cryptography
   AES-GCM/HKDF, zxcvbn, EFF large wordlist, Qt image reader + zxing-cpp for local QR reading), data
   location, and a "Security limits" card summarizing at-rest protection only, no protection from a

@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Callable
 from typing import Any
 
 from PySide6.QtCore import QEvent, QObject, QRectF, QSize, Qt, QTimer
-from PySide6.QtGui import QColor, QFont, QPainter, QPaintEvent, QPen
+from PySide6.QtGui import QColor, QFont, QPainter, QPaintEvent, QPen, QResizeEvent
 from PySide6.QtWidgets import (
     QAbstractButton,
     QComboBox,
@@ -48,6 +49,41 @@ def make_label(
     if mono:
         label.setFont(mono_font())
     return label
+
+
+class ElidedLabel(QLabel):
+    """Single-line label that ellipsizes overflow instead of clipping it."""
+
+    def __init__(
+        self,
+        text: str = "",
+        role: str = "body",
+        *,
+        parent: QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self._full_text = text
+        self.setProperty("role", role)
+        self.setTextFormat(Qt.TextFormat.PlainText)
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self._apply_elide()
+
+    def full_text(self) -> str:
+        return self._full_text
+
+    def setText(self, text: str) -> None:
+        self._full_text = text
+        self._apply_elide()
+
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        super().resizeEvent(event)
+        self._apply_elide()
+
+    def _apply_elide(self) -> None:
+        width = max(0, self.width() - 1)
+        elided = self.fontMetrics().elidedText(self._full_text, Qt.TextElideMode.ElideRight, width)
+        if elided != super().text():
+            super().setText(elided)
 
 
 def set_role(label: QLabel, role: str) -> None:
@@ -592,7 +628,7 @@ class Toast(QFrame):
         row.addWidget(label)
         self.setStyleSheet(
             f"QFrame#Toast {{ background: {t['elevated']}; border: 1px solid {t['border_strong']}; "
-            "border-radius: 19px; }"
+            "border-radius: 18px; }"
         )
 
 
@@ -614,13 +650,22 @@ class ToastManager(QObject):
         toast.raise_()
         self._toasts.append(toast)
         self._reposition()
-        QTimer.singleShot(msec, lambda: self._dismiss(toast))
+        # Own the timer so it is destroyed with the host window; a bare
+        # QTimer.singleShot lambda would later fire against a deleted toast.
+        timer = QTimer(self)
+        timer.setSingleShot(True)
+        timer.timeout.connect(lambda t=toast, tm=timer: self._dismiss(t, tm))
+        timer.start(msec)
 
-    def _dismiss(self, toast: Toast) -> None:
+    def _dismiss(self, toast: Toast, timer: QTimer | None = None) -> None:
+        if timer is not None:
+            timer.stop()
+            timer.deleteLater()
         if toast in self._toasts:
             self._toasts.remove(toast)
-        toast.hide()
-        toast.deleteLater()
+        with contextlib.suppress(RuntimeError):
+            toast.hide()
+            toast.deleteLater()
         self._reposition()
 
     def _reposition(self) -> None:

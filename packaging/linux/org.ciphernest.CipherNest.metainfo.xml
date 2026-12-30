@@ -25,6 +25,13 @@
   <developer_name>CipherNest contributors</developer_name>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.1" date="2026-12-30">
+      <description>
+        <p>UI layout fix release: consistent page margins, compact type badges, ellipsized item
+        rows, visible checkbox and combo/spin arrow indicators, rounded chips, and an opaque-stack
+        transparency fix on the authentication card. Also hardens toast timer cleanup.</p>
+      </description>
+    </release>
     <release version="1.0.0" date="2026-12-28">
       <description>
         <p>First public beta release: encrypted vault, generator, authenticator, Security Center,

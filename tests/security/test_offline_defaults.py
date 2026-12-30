@@ -156,7 +156,7 @@ class TestOptInRequestAudit:
         headers = {key.lower(): value for key, value in request.header_items()}
         assert headers["add-padding"] == "true"
         assert headers["accept"] == "text/plain"
-        assert headers["user-agent"] == "CipherNest/1.0.0"
+        assert headers["user-agent"] == "CipherNest/1.0.1"
         flattened = " ".join(
             [request.full_url, request.data.decode() if request.data else "", *headers.values()]
         )

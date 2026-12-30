@@ -7,6 +7,7 @@ from collections.abc import Callable, Iterator
 from contextlib import suppress
 
 import pytest
+from PySide6.QtCore import QEvent
 from PySide6.QtWidgets import QApplication
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -54,6 +55,9 @@ def window_factory(
         with suppress(Exception):
             window.close()
         window.deleteLater()
+    # Flush deferred deletes explicitly: a bare processEvents() can leave closed
+    # windows (and their child widgets) alive, making later app-wide restyles slow.
+    themed_app.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     themed_app.processEvents()
 
 

@@ -3,6 +3,48 @@
 All notable changes to CipherNest are documented in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning.
 
+## [1.0.1] — 2026-12-30
+
+UI layout and native-control rendering fixes reported after the 1.0.0 beta.
+
+### Fixed
+
+- **Authentication card background:** `QStackedWidget` no longer paints the window background over
+  the `#AuthCard` surface; inner stacks are transparent, so auth pages and generator option stacks
+  sit on their card surfaces.
+- **Pill radii:** replaced `border-radius: 999px` with fixed pill radii (12–14 px chips, 18 px
+  toasts) so filter chips, step chips, theme buttons, and toasts render with rounded corners in Qt.
+- **Native control indicators:** added `QCheckBox::indicator` styling and packaged SVG checkmarks,
+  plus `QComboBox::down-arrow` and `QSpinBox` up/down arrow glyphs, so checkboxes and numeric
+  selectors are visible in both dark and light themes.
+- **Page margins:** Overview, All Items, Generator, Authenticator, Security Center, and Settings
+  now keep consistent outer margins clear of the sidebar and window edge; long authenticator
+  headers and settings tabs no longer touch the edges.
+- **Item rows and badges:** the record detail type badge is a compact left-aligned pill instead of
+  a full-width bar, and long item titles, subtitles, and tags ellipsize with `…` while preserving
+  the full text in tooltips.
+- **Toast timer lifetime:** toast auto-dismiss timers are owned by the toast manager, so closing a
+  window with visible toasts no longer fires against deleted widgets.
+
+### Changed
+
+- Packaged six deterministic SVG widget glyphs under `src/ciphernest/assets/widgets/` (checkbox
+  checkmarks and combo/spin chevrons in dark and light variants); `pyproject.toml` package data
+  includes `assets/widgets/*.svg`.
+- GUI test fixture now flushes deferred deletes between tests, preventing stale hidden windows
+  from slowing later theme restyles; added regression tests for theme stylesheets, page margins,
+  chip geometry, auth-card compositing, badge layout, label elision, and toast timers.
+- Regenerated `docs/screenshots/` from the fixed 1.0.1 build.
+
+### Verification notes for this release
+
+- Full local suite: `432 passed`, branch coverage `86.70%` (gate 80%); Ruff, mypy, Bandit,
+  `git diff --check`, docs link/reference checks, and pre-commit hooks run locally before tagging.
+- Windows and Linux release artifacts for `v1.0.1` are produced by the tag-triggered GitHub Actions
+  release workflow; see [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the recorded run,
+  asset hashes, and smoke-test results. Builds remain unsigned and the Linux desktop runtime
+  remains unverified; the known limitations of 1.0.0 still apply.
+
 ## [1.0.0] — 2026-12-28
 
 First release. Local-first, offline-by-default desktop password manager for Windows and Linux.

@@ -34,6 +34,7 @@ from ciphernest.services.vault import AttachmentListItem
 from ciphernest.ui import icons
 from ciphernest.ui.components import (
     Card,
+    ElidedLabel,
     EmptyState,
     IconButton,
     clear_layout,
@@ -173,11 +174,11 @@ class ItemRow(QFrame):
         title_row = QHBoxLayout()
         title_row.setContentsMargins(0, 0, 0, 0)
         title_row.setSpacing(6)
-        title_label = make_label(title, "value")
+        title_label = ElidedLabel(title, "value")
+        title_label.setToolTip(title)
         title_font = QFont(title_label.font())
         title_font.setWeight(QFont.Weight.DemiBold)
         title_label.setFont(title_font)
-        title_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         title_row.addWidget(title_label, 1)
         if favorite:
             star = QLabel()
@@ -185,14 +186,13 @@ class ItemRow(QFrame):
             star.setToolTip("Favorite")
             title_row.addWidget(star)
         text_col.addLayout(title_row)
-        sub = make_label(extra or subtitle, "muted")
+        sub = ElidedLabel(extra or subtitle, "muted")
         sub.setToolTip(extra or subtitle)
-        sub.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         text_col.addWidget(sub)
         if tags:
             tag_text = "  ".join(f"#{tag}" for tag in tags[:4])
-            tag_label = make_label(tag_text, "caption")
-            tag_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+            tag_label = ElidedLabel(tag_text, "caption")
+            tag_label.setToolTip(tag_text)
             text_col.addWidget(tag_label)
         layout.addLayout(text_col, 1)
 
@@ -257,7 +257,7 @@ class ItemsPage(QWidget):
     # ------------------------------------------------------------------ construction
     def _build_ui(self) -> None:
         root = QHBoxLayout(self)
-        root.setContentsMargins(0, 0, 0, 0)
+        root.setContentsMargins(28, 8, 28, 18)
         root.setSpacing(18)
 
         left = QWidget()
@@ -692,6 +692,7 @@ class ItemsPage(QWidget):
 
     def _type_badge(self, label: str) -> QLabel:
         badge = make_label(label.upper(), "accent")
+        badge.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         badge.setStyleSheet(
             f"color: {current_tokens()['accent']}; background: {current_tokens()['accent_soft']}; "
             "border: 1px solid "
@@ -703,7 +704,9 @@ class ItemsPage(QWidget):
     def _record_header(self, record: VaultRecord) -> None:
         t = current_tokens()
         self.detail_layout.addWidget(
-            self._type_badge(RECORD_TYPE_LABELS.get(record.type, record.type))
+            self._type_badge(RECORD_TYPE_LABELS.get(record.type, record.type)),
+            0,
+            Qt.AlignmentFlag.AlignLeft,
         )
         row = QHBoxLayout()
         row.setSpacing(6)

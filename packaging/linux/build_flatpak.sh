@@ -11,7 +11,7 @@ cd "$ROOT"
 MANIFEST_DIR="$ROOT/packaging/linux/flatpak"
 MANIFEST="$MANIFEST_DIR/org.ciphernest.CipherNest.yml"
 DEPS_JSON="$MANIFEST_DIR/python3-requirements.json"
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-1.0.1}"
 ARCH="${ARCH:-x86_64}"
 PIP_GENERATOR="${FLATPAK_PIP_GENERATOR:-flatpak-pip-generator}"
 

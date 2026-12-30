@@ -61,7 +61,7 @@ class AuthenticatorPage(QWidget):
 
     def _build_ui(self) -> None:
         root = QVBoxLayout(self)
-        root.setContentsMargins(0, 0, 0, 0)
+        root.setContentsMargins(28, 8, 28, 18)
         root.setSpacing(12)
         head = QHBoxLayout()
         head.setSpacing(12)

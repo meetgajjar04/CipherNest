@@ -242,6 +242,7 @@ class AuthScreen(QWidget):
 
     def _step_chips(self) -> tuple[QWidget, QLabel, QLabel]:
         row_widget = QWidget()
+        row_widget.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         row = QHBoxLayout(row_widget)
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(8)
@@ -251,6 +252,8 @@ class AuthScreen(QWidget):
         chip2 = QLabel("2  Recovery key")
         chip2.setObjectName("StepChip")
         chip2.setProperty("active", "false")
+        for chip in (chip1, chip2):
+            chip.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         row.addWidget(chip1)
         row.addWidget(chip2)
         row.addStretch(1)

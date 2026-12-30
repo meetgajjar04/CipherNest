@@ -46,7 +46,7 @@ the activated `.venv`; local hooks use `python -m ...`).
 
 CLI flags:
 
-- `--version` — print `CipherNest 1.0.0` and exit (does not require a display).
+- `--version` — print `CipherNest 1.0.1` and exit (does not require a display).
 - `--minimized` — start hidden in the system tray when a vault already exists and a tray is
   available; intended for autostart. With no vault, the window is shown normally.
 

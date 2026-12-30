@@ -65,7 +65,7 @@ class OverviewPage(QWidget):
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         host = QWidget()
         self.layout_main = QVBoxLayout(host)
-        self.layout_main.setContentsMargins(0, 0, 8, 0)
+        self.layout_main.setContentsMargins(28, 10, 18, 24)
         self.layout_main.setSpacing(16)
         scroll.setWidget(host)
         root.addWidget(scroll)

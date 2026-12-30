@@ -10,17 +10,18 @@ Linux, built with Python 3.12 and PySide6. It keeps logins, secure notes, paymen
 identities, TOTP authenticators, custom records, and encrypted file attachments inside a
 single encrypted SQLite vault. There are no accounts, no telemetry, and no cloud service.
 
-> **Status: 1.0.0 public beta, unsigned builds.** Release `v1.0.0` is published on the
+> **Status: 1.0.1 public beta, unsigned builds.** Release `v1.0.1` is published on the
 > [Releases page](https://github.com/meetgajjar04/CipherNest/releases/latest) with the Windows x64
-> installer, portable zip, experimental Linux AppImage/tarball, and SHA-256 checksums. GitHub Actions
-> CI passed on Windows and Ubuntu, and the tag-triggered release workflow built and published both
-> platforms (run `52333749432`). The downloaded Windows release artifacts were hash-verified and
-> smoke-tested on Windows 11 (portable `--version` and GUI launch/close, silent installer
-> install/`--version`/uninstall). Linux artifacts passed the CI build and a headless frozen
-> `--version` smoke test only; real Linux desktop integration remains unverified. No
-> code-signing certificate is used yet, so Windows SmartScreen / "Unknown Publisher" warnings are
-> expected. Read [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the evidence-backed state of
-> every feature, platform, and packaging target.
+> installer, portable zip, experimental Linux AppImage/tarball, and SHA-256 checksums. It is a UI
+> layout fix release over 1.0.0 (page margins, rounded chips, visible checkbox and arrow
+> indicators, compact type badges, ellipsized item rows, and auth-card stack transparency); see
+> [CHANGELOG.md](CHANGELOG.md). GitHub Actions CI and the tag-triggered release workflow build and
+> publish both platforms; the CI run ID, asset hashes, and smoke-test results for this release are
+> recorded in [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md). Linux artifacts pass the CI build
+> and a headless frozen `--version` smoke test only; real Linux desktop integration remains
+> unverified. No code-signing certificate is used yet, so Windows SmartScreen / "Unknown Publisher"
+> warnings are expected. Read [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the
+> evidence-backed state of every feature, platform, and packaging target.
 >
 > Project metadata uses `Development Status :: 4 - Beta` until release artifacts are code-signed,
 > Linux builds have been manually smoke-tested on Linux desktops, and an independent security review
@@ -32,15 +33,15 @@ Get the latest files from [GitHub Releases](https://github.com/meetgajjar04/Ciph
 
 | File | What it is |
 |------|------------|
-| `CipherNest-1.0.0-Setup.exe` | Per-user installer for Windows 10/11 x64 (no administrator rights needed) |
-| `CipherNest-1.0.0-windows-x64-portable.zip` | Portable bundle: extract any folder and run `CipherNest.exe` |
+| `CipherNest-1.0.1-Setup.exe` | Per-user installer for Windows 10/11 x64 (no administrator rights needed) |
+| `CipherNest-1.0.1-windows-x64-portable.zip` | Portable bundle: extract any folder and run `CipherNest.exe` |
 | `SHA256SUMS-*.txt` | SHA-256 checksums for both downloads (exact filename per release) |
 
 Verify the files before running them (each hash must match the matching line in the checksum file):
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\CipherNest-1.0.0-Setup.exe
-Get-FileHash -Algorithm SHA256 .\CipherNest-1.0.0-windows-x64-portable.zip
+Get-FileHash -Algorithm SHA256 .\CipherNest-1.0.1-Setup.exe
+Get-FileHash -Algorithm SHA256 .\CipherNest-1.0.1-windows-x64-portable.zip
 Get-Content .\SHA256SUMS-windows-x64.txt
 ```
 

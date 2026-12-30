@@ -88,7 +88,7 @@ class SecurityPage(QWidget):
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         host = QWidget()
         self.main_layout = QVBoxLayout(host)
-        self.main_layout.setContentsMargins(0, 0, 8, 0)
+        self.main_layout.setContentsMargins(28, 10, 18, 24)
         self.main_layout.setSpacing(16)
         scroll.setWidget(host)
         root.addWidget(scroll)

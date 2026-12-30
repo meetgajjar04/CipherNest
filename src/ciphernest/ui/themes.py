@@ -3,10 +3,19 @@
 from __future__ import annotations
 
 import contextlib
+from pathlib import Path
 from typing import Final
 
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QPalette
 from PySide6.QtWidgets import QApplication, QWidget
+
+_WIDGET_ASSETS = Path(__file__).resolve().parent.parent / "assets" / "widgets"
+
+
+def _widget_asset_url(name: str) -> str:
+    """Return an absolute, QSS-safe URL for a packaged widget glyph."""
+    return (_WIDGET_ASSETS / name).as_posix()
+
 
 DARK: Final[dict[str, str]] = {
     "window": "#070D18",
@@ -124,6 +133,10 @@ def mono_font(point_size: float = 10.0) -> QFont:
 
 def build_stylesheet(t: dict[str, str]) -> str:
     """Build the application QSS from a token table."""
+    variant = "dark" if t.get("is_dark", "1") == "1" else "light"
+    check_icon = _widget_asset_url(f"checkbox-check-{variant}.svg")
+    chevron_down = _widget_asset_url(f"chevron-down-{variant}.svg")
+    chevron_up = _widget_asset_url(f"chevron-up-{variant}.svg")
     return f"""
 * {{
     outline: none;
@@ -132,8 +145,11 @@ QWidget {{
     color: {t["text"]};
     font-size: 13px;
 }}
-QMainWindow, QDialog, #AppRoot, QStackedWidget {{
+QMainWindow, QDialog, #AppRoot {{
     background: {t["window"]};
+}}
+QStackedWidget {{
+    background: transparent;
 }}
 QToolTip {{
     background: {t["elevated"]};
@@ -174,7 +190,7 @@ QToolTip {{
     font-size: 12px;
     font-weight: 600;
     padding: 4px 10px;
-    border-radius: 999px;
+    border-radius: 12px;
     background: transparent;
 }}
 #StepChip[active="true"] {{
@@ -326,7 +342,7 @@ QFrame#SuccessBanner {{
 QFrame#Chip {{
     background: {t["elevated"]};
     border: 1px solid {t["border"]};
-    border-radius: 999px;
+    border-radius: 14px;
 }}
 QFrame#Chip[selected="true"] {{
     background: {t["accent_soft"]};
@@ -335,7 +351,7 @@ QFrame#Chip[selected="true"] {{
 QFrame#Toast {{
     background: {t["elevated"]};
     border: 1px solid {t["border_strong"]};
-    border-radius: 999px;
+    border-radius: 18px;
 }}
 QFrame#ItemRow {{
     background: transparent;
@@ -463,7 +479,7 @@ QPushButton[variant="chip"] {{
     background: transparent;
     color: {t["text_secondary"]};
     border: 1px solid {t["border"]};
-    border-radius: 999px;
+    border-radius: 14px;
     padding: 5px 12px;
     font-size: 12px;
     font-weight: 600;
@@ -568,8 +584,16 @@ QComboBox {{
     padding-right: 28px;
 }}
 QComboBox::drop-down {{
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
     border: none;
-    width: 26px;
+    background: transparent;
+    width: 28px;
+}}
+QComboBox::down-arrow {{
+    image: url({chevron_down});
+    width: 12px;
+    height: 12px;
 }}
 QComboBox QAbstractItemView {{
     background: {t["surface"]};
@@ -582,17 +606,69 @@ QComboBox QAbstractItemView {{
     padding: 4px;
 }}
 QSpinBox {{
-    padding-right: 24px;
+    padding-right: 26px;
 }}
-QSpinBox::up-button, QSpinBox::down-button {{
+QSpinBox::up-button {{
+    subcontrol-origin: border;
+    subcontrol-position: top right;
     width: 20px;
+    margin: 3px 3px 0 0;
     border: none;
     background: transparent;
+}}
+QSpinBox::down-button {{
+    subcontrol-origin: border;
+    subcontrol-position: bottom right;
+    width: 20px;
+    margin: 0 3px 3px 0;
+    border: none;
+    background: transparent;
+}}
+QSpinBox::up-button:hover, QSpinBox::down-button:hover {{
+    background: {t["hover"]};
+    border-radius: 4px;
+}}
+QSpinBox::up-arrow {{
+    image: url({chevron_up});
+    width: 9px;
+    height: 9px;
+}}
+QSpinBox::down-arrow {{
+    image: url({chevron_down});
+    width: 9px;
+    height: 9px;
 }}
 QCheckBox {{
     color: {t["text_secondary"]};
     spacing: 8px;
     font-size: 13px;
+}}
+QCheckBox::indicator {{
+    width: 16px;
+    height: 16px;
+    border: 1px solid {t["border_strong"]};
+    border-radius: 4px;
+    background: {t["input"]};
+}}
+QCheckBox::indicator:hover {{
+    border-color: {t["accent"]};
+}}
+QCheckBox::indicator:checked {{
+    background: {t["accent"]};
+    border-color: {t["accent"]};
+    image: url({check_icon});
+}}
+QCheckBox::indicator:checked:hover {{
+    background: {t["accent_hover"]};
+    border-color: {t["accent_hover"]};
+}}
+QCheckBox::indicator:disabled {{
+    background: {t["surface"]};
+    border-color: {t["border"]};
+}}
+QCheckBox::indicator:checked:disabled {{
+    background: {t["border"]};
+    border-color: {t["border"]};
 }}
 QCheckBox:disabled {{
     color: {t["text_muted"]};

@@ -104,7 +104,7 @@ class GeneratorPage(QWidget):
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         host = QWidget()
         layout = QVBoxLayout(host)
-        layout.setContentsMargins(0, 0, 8, 0)
+        layout.setContentsMargins(28, 10, 18, 24)
         layout.setSpacing(16)
         scroll.setWidget(host)
         root.addWidget(scroll)

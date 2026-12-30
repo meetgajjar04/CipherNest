@@ -132,7 +132,7 @@ class SettingsPage(QWidget):
     # ------------------------------------------------------------------ construction
     def _build_ui(self) -> None:
         root = QVBoxLayout(self)
-        root.setContentsMargins(0, 0, 0, 0)
+        root.setContentsMargins(28, 8, 18, 18)
         root.setSpacing(14)
         tabs_row = QHBoxLayout()
         tabs_row.setSpacing(4)
@@ -173,7 +173,7 @@ class SettingsPage(QWidget):
     def _page_layout() -> tuple[QWidget, QVBoxLayout]:
         page = QWidget()
         layout = QVBoxLayout(page)
-        layout.setContentsMargins(0, 0, 8, 0)
+        layout.setContentsMargins(0, 0, 8, 24)
         layout.setSpacing(14)
         return page, layout
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ciphernest"
-version = "1.0.0"
+version = "1.0.1"
 description = "CipherNest - a local-first, zero-knowledge desktop password manager."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -63,7 +63,7 @@ Security = "https://github.com/meetgajjar04/CipherNest/security/advisories/new"
 where = ["src"]
 
 [tool.setuptools.package-data]
-ciphernest = ["assets/*.txt", "assets/icons/*.svg", "assets/branding/*.svg", "py.typed"]
+ciphernest = ["assets/*.txt", "assets/icons/*.svg", "assets/branding/*.svg", "assets/widgets/*.svg", "py.typed"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"

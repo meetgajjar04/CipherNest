@@ -4,7 +4,7 @@
 ; Then compile this file with Inno Setup 6 (ISCC.exe packaging\windows\installer.iss).
 
 #define MyAppName "CipherNest"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "CipherNest contributors"
 #define MyAppExeName "CipherNest.exe"
 #define MyAppId "{{6C3D2E9E-8E2B-4F5A-9C1D-C1F3E6A7B842}"
