@@ -159,13 +159,13 @@ When (and only when) the user enables the setting and explicitly runs a check:
 - File permission bits are enforced on POSIX, but ACLs, backup tools, and home-directory permissions
   remain the user's responsibility.
 - Tray support depends on a StatusNotifier/AppIndicator host.
-- Linux packages (AppImage script, Flatpak manifest, desktop entry) are provided; the 1.0.0 build
+- Linux packages (AppImage script, Flatpak manifest, desktop entry) are provided; the 1.0.x build
   was produced and smoke-tested on Windows only. Build/run instructions for Linux are in
   [LINUX_BUILD.md](LINUX_BUILD.md); validate the produced AppImage on your target distribution.
 
 ## 12. Other Limits
 
-- **No code signing / reproducible build** in 1.0.0; verify hashes of release artifacts.
+- **No code signing / reproducible build** in 1.0.x; verify hashes of release artifacts.
 - **No independent third-party security audit** has been completed. Automated tests reduce but do not
   eliminate implementation risk.
 - **No plausible deniability**: the database clearly looks like a vault database, and the app's

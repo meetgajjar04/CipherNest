@@ -5,35 +5,37 @@ installer. This guide covers building, verifying, and packaging those artifacts.
 
 ## Current verification status
 
-On the Windows 11 development machine used for 1.0.0:
+The latest published builds are **1.0.1** (tag `v1.0.1`, commit `184a739`, 2026-12-30), produced
+by the GitHub Actions `Release` workflow in run `52768941334` and verified on a Windows 11 host
+after downloading them from `https://github.com/meetgajjar04/CipherNest/releases/tag/v1.0.1`:
 
-- The **PyInstaller bundle was built** with PyInstaller 6.22.3 (`dist\CipherNest\CipherNest.exe`,
-  258 files / 129,613,294 bytes uncompressed after excluding dev/test-only packages pulled in by
-  pydantic's optional tooling) and smoke-tested (`--version` printed `CipherNest 1.0.0`, and the GUI
-  launched against an isolated data directory and exited 0).
-- **Inno Setup 6.7.4 was installed per-user** and `packaging\windows\installer.iss` compiled
-  successfully to `dist\installer\CipherNest-1.0.0-Setup.exe` (37,376,537 bytes). A silent
-  per-user install, installed `--version`, installed GUI launch/close, and silent uninstall were
-  smoke-tested in a throwaway directory (see §6).
-- The **portable zip** `dist\CipherNest-1.0.0-windows-x64-portable.zip` (53,198,671 bytes) was
-  created locally and smoke-tested after extraction.
-- **No code signing is applied** to 1.0.0 artifacts; expect SmartScreen/Unknown Publisher warnings.
-- The GitHub Actions `release.yml` workflow that automates the same steps **ran successfully** in
-  release run `52333749432` (tag `v1.0.0`, commit `38e4348`, 2026-12-28) and published freshly
-  built, independently hashed assets to
-  `https://github.com/meetgajjar04/CipherNest/releases/tag/v1.0.0`:
-  - `CipherNest-1.0.0-Setup.exe` — 35,946,570 bytes, SHA-256
-    `e69b96b9867a1f8a183ca3d0468693e9edfdc8aa7b7e0752887159e5ba4c6082` (`NotSigned`)
-  - `CipherNest-1.0.0-windows-x64-portable.zip` — 53,866,568 bytes, SHA-256
-    `260a969df45e47098f8084ffe04efa499dbefac9bd4f6f9effe3d60fd908978f`
-  - SHA256SUMS-windows-x64.txt — 203 bytes, SHA-256
-    `7dd4987e17319cb358b10009d7b4a2e9466f061b28dbf5874b44fe223ea91c27`
-- The downloaded release assets were verified on 2026-12-28: all SHA-256 values matched the
-  attached checksum file and GitHub digests; portable zip extraction + `--version` (`CipherNest
-  1.0.0`) + GUI launch/close exited 0 with no leftover process; silent per-user install exited 0,
-  installed `--version` printed `CipherNest 1.0.0` (exit 0), and silent uninstall exited 0 and
-  removed the install directory. The local development build hashes below are different because
-  they come from a separate local build.
+- `CipherNest-1.0.1-Setup.exe` — 35,946,664 bytes, SHA-256
+  `7cc879e45ae0c48291b8da62b293a36098f116a2e031d87b9f781a2866e05e9b` (`NotSigned`).
+- `CipherNest-1.0.1-windows-x64-portable.zip` — 53,869,257 bytes, SHA-256
+  `6e585536c96104a0cc3d41f83c541918036ad066e491df4eb81031d52058811d`.
+- SHA256SUMS-windows-x64.txt — 203 bytes, SHA-256
+  `fcf10e9cd606b3d674072f10da81f8293af563a935474019844b53ddb012e906`.
+- Downloaded hashes matched the checksum file and GitHub digests. Portable zip extraction (333
+  files/directories) + `--version` (`CipherNest 1.0.1`, exit 0) + GUI launch/close (exit 0, no
+  leftover process) passed. Silent per-user install exited 0 (306 files, 136,362,603 bytes; HKCU
+  uninstall entry `DisplayVersion=1.0.1`); installed `--version` printed `CipherNest 1.0.1` (exit
+  0); installed GUI launch/close exited 0; silent uninstall exited 0 and removed the install
+  directory and uninstall entry while leaving isolated vault data intact.
+- **No code signing is applied** to 1.0.1 (or 1.0.0) artifacts; expect SmartScreen/Unknown
+  Publisher warnings. The 1.0.1 patch changed only UI layout/control rendering, theme styles, and
+  related tests; packaging scripts only bumped the version.
+
+Earlier 1.0.0 evidence (tag `v1.0.0`, commit `38e4348`, 2026-12-28): the local development machine
+built a PyInstaller bundle (`dist\CipherNest\CipherNest.exe`, 258 files / 129,613,294 bytes),
+Inno Setup 6.7.4 compiled `CipherNest-1.0.0-Setup.exe` locally (37,376,537 bytes), and the portable
+zip was 53,198,671 bytes; those local builds passed `--version`, GUI launch/close, silent per-user
+install, and silent uninstall. GitHub Actions release run `52333749432` then rebuilt and published
+`CipherNest-1.0.0-Setup.exe` (35,946,570 bytes, SHA-256
+`e69b96b9867a1f8a183ca3d0468693e9edfdc8aa7b7e0752887159e5ba4c6082`, `NotSigned`) and
+`CipherNest-1.0.0-windows-x64-portable.zip` (53,866,568 bytes, SHA-256
+`260a969df45e47098f8084ffe04efa499dbefac9bd4f6f9effe3d60fd908978f`), which were downloaded,
+hash-verified, and smoke-tested the same way. Local development build hashes differ from the
+workflow-built release assets because they come from separate builds.
 
 ## 1. Prerequisites
 
@@ -104,7 +106,7 @@ pyinstaller --noconfirm --clean --distpath dist --workpath build\pyinstaller pac
 # Version check (headless-safe; exits 0)
 $p = Start-Process -FilePath "dist\CipherNest\CipherNest.exe" -ArgumentList "--version" -PassThru -Wait
 $p.ExitCode
-dist\CipherNest\CipherNest.exe --version   # prints: CipherNest 1.0.0
+dist\CipherNest\CipherNest.exe --version   # prints: CipherNest 1.0.1
 
 # Launch the GUI against a throwaway data directory, create/lock a vault manually, then close.
 $env:CIPHERNEST_DATA_DIR = "$env:TEMP\ciphernest-smoke"
@@ -136,8 +138,8 @@ if (-not $iscc) { throw "ISCC.exe not found; install Inno Setup 6" }
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with $LASTEXITCODE" }
 ```
 
-Output: `dist\installer\CipherNest-1.0.0-Setup.exe` (37,376,537 bytes for the recorded local
-build).
+Output: `dist\installer\CipherNest-1.0.1-Setup.exe` (35,946,664 bytes for the published 1.0.1
+release build; the 1.0.0 local development build was 37,376,537 bytes).
 
 Installer properties (`packaging/windows/installer.iss`):
 
@@ -162,33 +164,35 @@ does) or download it from jrsoftware.org. Only the Inno Setup installer is neede
 Recorded smoke test (isolated temp directory, per-user silent mode):
 
 ```powershell
-Start-Process -FilePath "dist\installer\CipherNest-1.0.0-Setup.exe" -Wait -PassThru -ArgumentList @(
+Start-Process -FilePath "dist\installer\CipherNest-1.0.1-Setup.exe" -Wait -PassThru -ArgumentList @(
   "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER", "/NOICONS", "/DIR=$installDir"
-)   # exit 0; 260 installed files totalling 134,098,565 bytes; uninstall registry key created
+)   # 1.0.1 downloaded asset: exit 0; 306 installed files totalling 136,362,603 bytes; uninstall registry key created
 ```
 
-- Installed `CipherNest.exe --version` → exit 0, `CipherNest 1.0.0`.
+- Installed `CipherNest.exe --version` → exit 0, `CipherNest 1.0.1`.
 - Installed GUI launched with an isolated `CIPHERNEST_DATA_DIR`, showed window title `CipherNest`,
   initialized `attachments/`, `backups/`, `logs/`, `vault.sqlite3`, `logs\ciphernest.log`, and
   exited 0 on `CloseMainWindow()`.
 - Silent uninstall (`unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`) → exit 0; install
-  directory, uninstall registry key, and Start-menu shortcut removed; isolated user data preserved;
-  no leftover `CipherNest` process. The temp smoke directory was deleted afterward.
+  directory and uninstall registry key removed; isolated user data preserved; no leftover
+  `CipherNest` process. The temp smoke directory was deleted afterward.
+- The earlier 1.0.0 local build smoke test was the same flow: exit 0, 260 installed files totalling
+  134,098,565 bytes, Start-menu shortcut removed on uninstall.
 
 ## 7. Portable zip
 
 ```powershell
-Compress-Archive -Path "dist\CipherNest\*" -DestinationPath "dist\CipherNest-1.0.0-windows-x64-portable.zip"
+Compress-Archive -Path "dist\CipherNest\*" -DestinationPath "dist\CipherNest-1.0.1-windows-x64-portable.zip"
 ```
 
-The recorded archive is `dist\CipherNest-1.0.0-windows-x64-portable.zip` (53,198,671 bytes, 262
-zip entries including directory entries). The portable zip contains the same one-folder bundle;
-users extract it and run `CipherNest.exe`. The local smoke test extracted the zip to a temp
-directory: `CipherNest.exe --version` printed `CipherNest 1.0.0` (exit 0), and the GUI launched
-against an isolated data directory with window title `CipherNest` and exited 0 on close, leaving
-no process behind.
+The latest published archive is `CipherNest-1.0.1-windows-x64-portable.zip` (53,869,257 bytes).
+The portable zip contains the same one-folder bundle; users extract it and run `CipherNest.exe`.
+The downloaded 1.0.1 zip extracted to 333 files/directories; `CipherNest.exe --version` printed
+`CipherNest 1.0.1` (exit 0), and the GUI launched against an isolated data directory with window
+title `CipherNest` and exited 0 on close, leaving no process behind. The earlier local 1.0.0
+development zip was 53,198,671 bytes (262 entries).
 
-Local 1.0.0 checksums (`dist\SHA256SUMS-windows-x64.txt`):
+Local 1.0.0 development-build checksums (`dist\SHA256SUMS-windows-x64.txt`):
 
 ```text
 7c41b487717f391a3941066f20391e96d91b9845381e93130c548239cd1cf6c0  CipherNest-1.0.0-Setup.exe
@@ -198,7 +202,9 @@ eb55cfeb41e5e191dda108f30cc520be2f5b8e72e114bcc021ab74bebd4e5b50  CipherNest.exe
 
 These hashes identify the local unsigned development build. The GitHub release workflow rebuilt
 these artifacts independently in run `52333749432` and wrote its own checksum file for the
-published release (different hashes; see "Current verification status" and §8).
+published 1.0.0 release (different hashes; see "Current verification status" and §8). The 1.0.1
+release assets and hashes are listed in "Current verification status" and in
+[PROJECT_STATUS.md](PROJECT_STATUS.md) §4.6.
 
 ## 8. Release automation
 
@@ -220,7 +226,9 @@ CI (`ci.yml`, `package-windows`) always builds the bundle and uploads `dist/Ciph
 Observed results: CI runs `52328743461` (commit `403814c`) and `52333685835` (commit `38e4348`)
 passed the `Quality`, `Dependency audit`, and `Windows bundle smoke build` jobs; release run
 `52333749432` passed both the `Windows installer` and `Linux bundle and AppImage` jobs and attached
-the six assets listed in [PROJECT_STATUS.md](PROJECT_STATUS.md) §4.6.
+the six 1.0.0 assets. CI run `52768935642` (commit `184a739`) and release run `52768941334` (tag
+`v1.0.1`) repeated the same success for 1.0.1. See [PROJECT_STATUS.md](PROJECT_STATUS.md) §4.6 for
+run IDs, timestamps, asset hashes, and download verification.
 
 ## 9. Troubleshooting
 
@@ -229,7 +237,7 @@ the six assets listed in [PROJECT_STATUS.md](PROJECT_STATUS.md) §4.6.
 | `ISCC.exe was not found` | Install Inno Setup 6 or pass the full path to `ISCC.exe` |
 | Bundle starts with a missing-module error | Rebuild with `--clean`; check the spec's `hiddenimports` (zxcvbn) and `datas` include `src/ciphernest/assets` |
 | `--version` works but Qt fails at launch | Ensure `_internal` stayed next to `CipherNest.exe`; run from an extracted zip/folder, not from inside the archive |
-| SmartScreen warning | Expected for unsigned 1.0.0 builds; verify hashes from the release |
+| SmartScreen warning | Expected for unsigned 1.0.x builds; verify hashes from the release |
 | Antivirus flags a one-file/one-folder PyInstaller build | A known PyInstaller false-positive class; build on CI or sign the binaries for distribution |
 
 ## 10. Uninstall and data removal

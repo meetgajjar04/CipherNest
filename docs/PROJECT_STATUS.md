@@ -1,6 +1,6 @@
 # CipherNest — Project Status
 
-Snapshot date: **2026-12-28** · Version: **1.0.0**
+Snapshot date: **2026-12-30** · Version: **1.0.1**
 
 This is the evidence-backed status of the repository. "Verified" means a command was run on the
 development machine and its observed result is recorded below. Design intent is documented in
@@ -13,33 +13,37 @@ limits are documented in [SECURITY_LIMITATIONS.md](SECURITY_LIMITATIONS.md) and
 | Area | Status | Evidence / notes |
 |------|--------|------------------|
 | Application source (backend, services, PySide6 UI, platform layer) | **Delivered** | `src/ciphernest/`; features listed in §5 |
-| Automated tests | **Pass** | 420 passed in 1115.26 s (0:18:35), exit 0; 25 modules across unit/integration/GUI/security (§2) |
-| Coverage (branch, `--cov=ciphernest`) | **Pass — 86.61% total, 80% enforced minimum** | 9,613 statements, 1,066 missed, 2,004 branches, 372 partial; 20 files at 100%; lowest modules in §2.3, manual/automation gaps in §2.4 |
-| Ruff lint + format check | **Pass** | `All checks passed!`; `91 files already formatted` (exit 0) |
+| Automated tests | **Pass** | 432 passed in 74.18 s (0:01:14), exit 0 (offscreen, `QT_QPA_PLATFORM=offscreen`); 27 modules across unit/integration/GUI/security (§2) |
+| Coverage (branch, `--cov=ciphernest`) | **Pass — 86.70% total, 80% enforced minimum** | 9,647 statements, 1,061 missed, 2,010 branches, 371 partial; 20 files at 100%; lowest modules in §2.3, manual/automation gaps in §2.4 |
+| Ruff lint + format check | **Pass** | `All checks passed!`; `93 files already formatted` (exit 0) |
 | mypy | **Pass** | `Success: no issues found in 60 source files` (exit 0) |
 | Bandit | **Pass** | exit 0, no findings; informational `# nosec` comment warnings only |
-| Dependency audit (`pip-audit`) | **Pass** | `No known vulnerabilities found` with plain `pip-audit` and with `--skip-editable` |
+| Dependency audit (`pip-audit`) | **Pass** | `No known vulnerabilities found` with plain `pip-audit` and with `--skip-editable` (local editable `ciphernest` 1.0.1 skipped) |
 | Pre-commit hooks | **Pass** | `pre-commit validate-config` exit 0; `pre-commit run --all-files` all hooks passed; pre-push unit + security hook passed |
 | Workflow / Linux script static checks | **Pass** | `actionlint` exit 0 on both workflows; `shellcheck -x -S warning` exit 0 on Linux build scripts and `AppRun`; PyYAML parse OK |
 | Generated assets | **Current on the dev host; SVG/text verified cross-machine** | `scripts/generate_assets.py` exit 0; all 132 files hash-identical before/after locally. On the GitHub Windows runner, rasterized PNG/ICO previews (16/256/512 px and logo lockups) regenerated with slightly different bytes, so CI checks only the byte-deterministic SVG/text outputs (see §2.4 and `WINDOWS_BUILD.md` §3) |
-| Screenshots | **Captured** | 13 PNGs in `docs/screenshots/` from an isolated demo vault (`scripts/capture_screenshots.py`) |
-| Windows PyInstaller bundle | **Built + smoke-tested locally and in GitHub CI** | Local: clean rebuild exit 0; 258 files / 129,613,294 bytes; `CipherNest.exe` 6,797,344 bytes; `--version` exit 0; GUI launched and closed cleanly (§4.1). CI bundle smoke job passed in runs `52328743461` and `52333685835` |
-| Windows Inno Setup installer | **Built + smoke-tested locally and by release workflow (unsigned)** | Local: Inno Setup 6.7.4 compile exit 0; `CipherNest-1.0.0-Setup.exe` 37,376,537 bytes; silent per-user install, installed `--version`/GUI, silent uninstall passed (§4.2). Published asset from release run `52333749432`: 35,946,570 bytes, SHA-256 `e69b96b9…c6082`; downloaded copy verified/smoke-tested (§4.6) |
-| Windows portable zip | **Built + smoke-tested locally and by release workflow** | Local: 53,198,671 bytes, 262 zip entries; extracted `--version` and GUI smoke exit 0 (§4.3). Published asset from release run `52333749432`: 53,866,568 bytes, SHA-256 `260a969d…8978f`; downloaded copy verified/smoke-tested (§4.6) |
-| Linux PyInstaller bundle / AppImage / tarball | **Built by release workflow + headless `--version` smoke; desktop runtime unverified** | Release run `52333749432` on `ubuntu-22.04`: AppImage `CipherNest-1.0.0-x86_64.AppImage` 80,992,760 bytes, SHA-256 `ea436131…5d8533`; tarball `CipherNest-1.0.0-linux-x86_64.tar.gz` 87,859,682 bytes, SHA-256 `9f855396…a77411f`; frozen `dist/linux/ciphernest/ciphernest --version` passed in CI; no Linux desktop run attempted (§4.4) |
+| Screenshots | **Captured (regenerated for 1.0.1)** | 13 PNGs in `docs/screenshots/` from an isolated demo vault (`scripts/capture_screenshots.py`); regenerated after the UI fixes at 1440×900 |
+| Windows PyInstaller bundle | **Built + smoke-tested locally and in GitHub CI** | Local: clean rebuild exit 0; 258 files / 129,613,294 bytes; `CipherNest.exe` 6,797,344 bytes; `--version` exit 0; GUI launched and closed cleanly (§4.1). CI bundle smoke job passed in runs `52328743461`, `52333685835`, and `52768935642` |
+| Windows Inno Setup installer | **Built + smoke-tested locally and by release workflow (unsigned)** | Local 1.0.0 build: Inno Setup 6.7.4 compile exit 0; 37,376,537 bytes; silent per-user install, installed `--version`/GUI, silent uninstall passed (§4.2). Published 1.0.1 asset from release run `52768941334`: 35,946,664 bytes, SHA-256 `7cc879e4…e05e9b`; downloaded copy verified/smoke-tested (§4.6) |
+| Windows portable zip | **Built + smoke-tested locally and by release workflow** | Local 1.0.0 build: 53,198,671 bytes, 262 zip entries; extracted `--version` and GUI smoke exit 0 (§4.3). Published 1.0.1 asset from release run `52768941334`: 53,869,257 bytes, SHA-256 `6e585536…58811d`; downloaded copy verified/smoke-tested (§4.6) |
+| Linux PyInstaller bundle / AppImage / tarball | **Built by release workflow + headless `--version` smoke; desktop runtime unverified** | Release run `52768941334` on `ubuntu-22.04` (tag `v1.0.1`): AppImage `CipherNest-1.0.1-x86_64.AppImage` 80,996,856 bytes, SHA-256 `c96abdd4…5a2613`; tarball `CipherNest-1.0.1-linux-x86_64.tar.gz` 87,859,852 bytes, SHA-256 `7a5d2e57…39761b`; frozen `--version` headless smoke passed in CI; no Linux desktop run attempted (§4.6) |
 | Flatpak manifest and script | **Defined, unverified** | `packaging/linux/flatpak/` + `build_flatpak.sh`; not built or smoke-tested, not wired into CI |
-| GitHub Actions workflows | **Run on GitHub — CI and release passed** | CI `52328743461` (commit `403814c`) and `52333685835` (commit `38e4348`): Quality Windows + Ubuntu, Dependency audit, Windows bundle smoke build all `success`. Release `52333749432` (tag `v1.0.0`): Windows installer + Linux bundle/AppImage jobs `success`; 6 assets attached to public release (§4.6) |
+| GitHub Actions workflows | **Run on GitHub — CI and release passed** | CI `52768935642` on `main` commit `184a739`: Quality Windows + Ubuntu, Dependency audit, Windows bundle smoke build all `success`. Release `52768941334` on tag `v1.0.1`: Windows installer + Linux bundle/AppImage jobs `success`; 6 assets attached to public release (§4.6) |
 | Documentation, ADRs, policies, changelog | **Delivered** | `docs/`, `docs/adr/`, `README.md`, `SECURITY.md`, `CONTRIBUTING.md`, `CHANGELOG.md` |
-| Git history | **Public GitHub repository + release** | `https://github.com/meetgajjar04/CipherNest`, branch `main`, tag `v1.0.0` at `38e4348`; release published 2026-12-28T16:13:12Z |
+| Git history | **Public GitHub repository + releases** | `https://github.com/meetgajjar04/CipherNest`, branch `main`; tag `v1.0.1` at `184a739` (1.0.1 UI layout fix release, published 2026-12-30T14:23:46Z); tag `v1.0.0` at `38e4348` (published 2026-12-28T16:13:12Z) |
 
-**Release readiness verdict:** CipherNest 1.0.0 is published as a **public Beta**: automated
+**Release readiness verdict:** CipherNest 1.0.1 is published as a **public Beta**: automated
 tests/quality gates pass on Windows and Ubuntu (GitHub CI), the release workflow builds and
 publishes Windows and Linux artifacts, and the downloaded Windows release assets were hash-verified
-and smoke-tested on Windows 11. CipherNest is still **not claimed as Production/Stable**: release
-artifacts are unsigned, Linux artifacts have only a CI build + headless `--version` check (no real
-Linux desktop run), Flatpak is unbuilt, real-OS integrations and accessibility/performance targets
-lack real-OS/benchmark verification, no clean-VM install or independent security audit exists, and
-there is no reproducible-build attestation. `pyproject.toml` therefore declares
+and smoke-tested on Windows 11. The 1.0.1 patch is a UI layout/control-rendering fix release over
+1.0.0 (page margins, rounded chips, visible checkbox and combo/spin arrows, compact type badge,
+ellipsized item rows, transparent stacked widgets on the auth card, toast timer cleanup) with
+regression tests and regenerated screenshots; no cryptographic or vault-format changes were made.
+CipherNest is still **not claimed as Production/Stable**: release artifacts are unsigned, Linux
+artifacts have only a CI build + headless `--version` check (no real Linux desktop run), Flatpak is
+unbuilt, real-OS integrations and accessibility/performance targets lack real-OS/benchmark
+verification, no clean-VM install or independent security audit exists, and there is no
+reproducible-build attestation. `pyproject.toml` therefore declares
 `Development Status :: 4 - Beta` until those external gates are closed.
 
 ## 2. Automated Tests and Coverage
@@ -52,19 +56,22 @@ Command (from the repository root, `QT_QPA_PLATFORM=offscreen`):
 .\.venv\Scripts\python.exe -m pytest tests -q --cov=ciphernest --cov-report=term-missing
 ```
 
-Result: 420 passed in 1115.26 s (0:18:35), exit code 0 (including the `fail_under = 80` coverage gate). This is the
-final product-code state, including the Windows session-filter null-pointer guard and all new
-unit/security tests. The GitHub-hosted `Quality` jobs (which run the same pytest command with
-coverage on `ubuntu-latest` and `windows-latest`, plus Ruff, format check, mypy, and Bandit) also
-passed in CI run `52328743461` (and the follow-up run on the tagged commit; see §4.6).
+Result: 432 passed in 74.18 s (0:01:14), exit code 0 (including the `fail_under = 80` coverage gate).
+This is the 1.0.1 product-code state (UI layout/control fixes, `ElidedLabel`, toast timer ownership,
+and the GUI fixture's deferred-delete flush). Earlier 1.0.0 runs took 15–19 minutes because closed
+GUI windows were only queued for deletion and accumulated across tests, slowing every later
+application-wide `setStyleSheet`; the fixture teardown now flushes `QEvent.Type.DeferredDelete`
+after each test, which removed that overhead. The GitHub-hosted `Quality` jobs (which run the same
+pytest command with coverage on `ubuntu-latest` and `windows-latest`, plus Ruff, format check,
+mypy, and Bandit) passed in CI run `52768935642` on `main` commit `184a739` (see §4.6).
 
-- **25 test modules**, **329 test functions**, **420 collected cases** (parametrization adds cases).
-- By layer: **unit 236**, **integration 88**, **GUI 72**, **security 24** collected cases.
-- Full suite duration is roughly 15–19 minutes depending on machine load (the recorded run took
-  18:35) because real Argon2id (current and test configs), chunked attachment/backup encryption,
-  restore/rollback, and GUI flows are exercised. Most tests use the
-  injected fast KDF config (`8 MiB, t=1, p=1`); the production KDF parameters (256 MiB, t=3, p=1)
-  are asserted separately, and the end-to-end leak/offline tests also use production KDF wrappers.
+- **27 test modules**, **341 test functions**, **432 collected cases** (parametrization adds cases).
+- By layer: **unit 242**, **integration 88**, **GUI 78**, **security 24** collected cases.
+- On the offscreen platform the full suite completes in about 75 seconds; it still exercises the
+  real Argon2id (current and test configs), chunked attachment/backup encryption, restore/rollback,
+  and GUI flows. Most tests use the injected fast KDF config (`8 MiB, t=1, p=1`); the production
+  KDF parameters (256 MiB, t=3, p=1) are asserted separately, and the end-to-end leak/offline tests
+  also use production KDF wrappers.
 - Pytest markers configured: `gui`, `security`, `slow`; `pytest-qt` drives real `ApplicationWindow`
   instances headlessly with `TaskRunner(synchronous_runner=True)`. The real threaded `TaskRunner`
   path is covered separately in `tests/unit/test_worker.py`.
@@ -91,6 +98,7 @@ passed in CI run `52328743461` (and the follow-up run on the tagged commit; see 
 | `tests/unit/test_worker.py` | unit | 5 |
 | `tests/unit/test_logging_permissions.py` | unit | 3 |
 | `tests/unit/test_version_consistency.py` | unit | 1 |
+| `tests/unit/test_themes.py` | unit | 6 |
 | `tests/integration/test_backup_restore.py` | integration | 42 |
 | `tests/integration/test_vault_operations.py` | integration | 28 |
 | `tests/integration/test_auth_and_controller.py` | integration | 18 |
@@ -100,16 +108,17 @@ passed in CI run `52328743461` (and the follow-up run on the tagged commit; see 
 | `tests/gui/test_records_ui.py` | GUI | 17 |
 | `tests/gui/test_settings_backup_ui.py` | GUI | 14 |
 | `tests/gui/test_shell_navigation.py` | GUI | 14 |
+| `tests/gui/test_layout_regressions.py` | GUI | 6 |
 | `tests/security/test_crypto_properties.py` | security | 20 |
 | `tests/security/test_no_plaintext_leaks.py` | security | 1 |
 | `tests/security/test_offline_defaults.py` | security | 3 |
-| **Total** | | **420** |
+| **Total** | | **432** |
 
 ### 2.3 Coverage summary
 
 `--cov=ciphernest` with branch coverage; `skip_covered=true` hides fully covered files in the
 missing-line report; `ui/themes.py`, `ui/icons.py`, and `main.py` are omitted by configuration in
-`pyproject.toml`. Overall: **86.61%** (9,613 statements, 1,066 missed, 2,004 branches, 372 partial; 20 files at 100%).
+`pyproject.toml`. Overall: **86.70%** (9,647 statements, 1,061 missed, 2,010 branches, 371 partial; 20 files at 100%).
 
 | Module | Coverage | Stmts | Missed | Branches | Partial |
 |--------|---------:|------:|-------:|---------:|--------:|
@@ -119,10 +128,10 @@ missing-line report; `ui/themes.py`, `ui/icons.py`, and `main.py` are omitted by
 | `src/ciphernest/ui/dialogs.py` | 79% | 545 | 92 | 102 | 28 |
 | `src/ciphernest/ui/pages/editor.py` | 80% | 521 | 96 | 72 | 11 |
 | `src/ciphernest/ui/pages/settings.py` | 80% | 522 | 89 | 74 | 16 |
-| `src/ciphernest/ui/pages/items.py` | 81% | 829 | 123 | 188 | 38 |
-| `src/ciphernest/security/totp.py` | 84% | 184 | 23 | 68 | 15 |
+| `src/ciphernest/ui/pages/items.py` | 82% | 829 | 116 | 188 | 36 |
 | `src/ciphernest/services/import_export.py` | 84% | 201 | 31 | 66 | 9 |
 | `src/ciphernest/services/settings.py` | 84% | 87 | 10 | 14 | 6 |
+| `src/ciphernest/security/totp.py` | 84% | 184 | 23 | 68 | 15 |
 
 The table lists the 10 modules below 85%; 29 other reported modules are at 85% or higher, and 20 files are at 100% and hidden by `skip_covered = true`. The lowest module is `ui/app.py` (69%), whose uncovered lines are mostly tray/window-lifecycle branches that offscreen tests do not exercise. Run `coverage report -m --no-skip-covered` for every file.
 
@@ -145,11 +154,17 @@ coverage-enabled pytest run exits non-zero below 80%.
   isolated temp directories on this development host, not in a fresh Windows VM or on another
   machine.
 - **No contrast/DPI accessibility audit or 5,000-record performance benchmark.**
+- **GUI visual verification limited to captured views:** the 1.0.1 fixes were verified on the dev
+  host with offscreen and Windows-platform screenshot captures at 1120×720, 1320×840, 1860×1000,
+  1440×900 (docs), dark/light themes, and 125%/150% Qt scaling, plus a throwaway 46-view geometry
+  audit (0 flagged overlaps/clipping) and the headless regression tests in
+  `tests/unit/test_themes.py` and `tests/gui/test_layout_regressions.py`. Real multi-monitor
+  mixed-DPI setups, OS-level font scaling, and screen-reader/contrast audits were not exercised.
 - **Linux packages and runtime:** the GitHub release workflow built the Linux PyInstaller bundle,
-  AppImage, and tarball on `ubuntu-22.04` and ran a headless frozen `--version` check (release run
-  `52333749432`), and the Ubuntu quality job ran the automated test suite. No Linux desktop session
-  was exercised, Flatpak is not built or wired into CI, and the downloaded Linux binaries were not
-  executed on this Windows host.
+  AppImage, and tarball on `ubuntu-22.04` and ran a headless frozen `--version` check (release runs
+  `52333749432` for 1.0.0 and `52768941334` for 1.0.1), and the Ubuntu quality job runs the
+  automated test suite. No Linux desktop session was exercised, Flatpak is not built or wired into
+  CI, and the downloaded Linux binaries were not executed on this Windows host.
 - **Hosted CI history:** quality/audit/bundle jobs ran on GitHub for `main`; see §4.6 for run IDs
   and job results. The first CI run failed on cross-platform issues (Windows-only `ctypes.wintypes`
   test import and `ctypes.windll` mypy lookup); fixed in commits `c0abc16` and `f7e90e5`. The
@@ -168,15 +183,16 @@ coverage-enabled pytest run exits non-zero below 80%.
 | Command | Observed result |
 |---------|-----------------|
 | `.\.venv\Scripts\ruff.exe check src tests scripts` | `All checks passed!` (exit 0) |
-| `.\.venv\Scripts\ruff.exe format --check src tests scripts` | `91 files already formatted` (exit 0) |
+| `.\.venv\Scripts\ruff.exe format --check src tests scripts` | `93 files already formatted` (exit 0) |
 | `.\.venv\Scripts\python.exe -m mypy src\ciphernest` | `Success: no issues found in 60 source files` (exit 0) |
 | `.\.venv\Scripts\bandit.exe -c pyproject.toml -r src -q` | exit 0; no findings; informational warnings about `# nosec` comments in reviewed UI text only |
-| `.\.venv\Scripts\pip-audit.exe` | `No known vulnerabilities found`; local `ciphernest` 1.0.0 is not on PyPI and could not be audited (exit 0) |
+| `.\.venv\Scripts\pip-audit.exe` | `No known vulnerabilities found`; local `ciphernest` 1.0.1 is not on PyPI and could not be audited (exit 0) |
 | `.\.venv\Scripts\pip-audit.exe --skip-editable` | `No known vulnerabilities found`; editable `ciphernest` skipped (exit 0) |
 | `.\.venv\Scripts\pre-commit.exe validate-config .pre-commit-config.yaml` | exit 0 |
-| `.\.venv\Scripts\pre-commit.exe run --all-files --show-diff-on-failure` | exit 0; every hook passed (trailing whitespace, EOF, YAML, TOML, JSON, merge conflicts, large files, private key, Ruff, Ruff format, mypy; `check json` skipped no files) |
+| `.\.venv\Scripts\pre-commit.exe run --all-files --show-diff-on-failure` | exit 0 on 1.0.1 (and on 1.0.0); every hook passed (trailing whitespace, EOF, YAML, TOML, JSON, merge conflicts, large files, private key, Ruff, Ruff format, mypy; `check json` skipped no files) |
 | `.\.venv\Scripts\pre-commit.exe run pytest-unit-security --hook-stage pre-push --all-files` | exit 0; pre-push unit + security hook passed |
-| `.\.venv\Scripts\python.exe -m pytest tests -q --cov=ciphernest --cov-report=term-missing` | 420 passed in 1115.26 s (0:18:35), exit 0 including coverage gate |
+| `.\.venv\Scripts\python.exe -m pytest tests -q --cov=ciphernest --cov-report=term-missing` (1.0.1, `QT_QPA_PLATFORM=offscreen`) | 432 passed in 74.18 s (0:01:14), exit 0 including coverage gate |
+| `.\.venv\Scripts\python.exe -m pytest tests -q --cov=ciphernest --cov-report=term-missing` (1.0.0, on-screen) | 420 passed in 1115.26 s (0:18:35), exit 0 including coverage gate |
 | `.\.venv\Scripts\python.exe scripts\generate_assets.py` | exit 0; 132 files in `assets/`, `src/ciphernest/assets/`, `packaging/linux/icons/` hash-identical before/after on the dev host; on GitHub's Windows runner raster PNG/ICO bytes differed, so workflows verify only the deterministic SVG/text paths |
 | `actionlint .github/workflows/ci.yml .github/workflows/release.yml` | exit 0 (actionlint 1.7.12) |
 | `shellcheck -x -S warning packaging/linux/build_appimage.sh packaging/linux/build_flatpak.sh` and `shellcheck -s sh packaging/linux/AppRun` | exit 0 (shellcheck 0.10.0) |
@@ -184,6 +200,8 @@ coverage-enabled pytest run exits non-zero below 80%.
 | GitHub Actions CI run `52328743461` (push `403814c`, 2026-12-28) | **success** — Dependency audit (24 s), Quality (ubuntu-latest), Quality (windows-latest, 20m43s), Windows bundle smoke build; run `https://github.com/meetgajjar04/CipherNest/actions/runs/52328743461` |
 | GitHub Actions CI run `52333685835` (push `38e4348`, 2026-12-28) | **success** — Dependency audit (21 s), Quality (ubuntu-latest, 13m54s), Quality (windows-latest, 16m11s), Windows bundle smoke build (1m42s); all four jobs succeeded; `https://github.com/meetgajjar04/CipherNest/actions/runs/52333685835` |
 | GitHub Actions Release run `52333749432` (tag `v1.0.0`, 2026-12-28) | **success** — Windows installer and Linux bundle/AppImage jobs both succeeded; 6 release assets published (§4.6) |
+| GitHub Actions CI run `52768935642` (push `184a739`, 2026-12-30) | **success** — Dependency audit (28 s), Quality ubuntu-latest (~68 s), Quality windows-latest (~3m09s), Windows bundle smoke build (1m50s); run `https://github.com/meetgajjar04/CipherNest/actions/runs/52768935642` |
+| GitHub Actions Release run `52768941334` (tag `v1.0.1`, 2026-12-30) | **success** — Windows installer (~2m43s) and Linux bundle and AppImage (~1m59s) jobs both succeeded; 6 release assets published (§4.6) |
 
 `pip-audit` depends on live vulnerability data and the environment's installed dependency set at
 the time it runs; re-run it for each release. Bandit warnings above are comments such as
@@ -345,16 +363,19 @@ smoke-tested: 326 extracted files/directories, `CipherNest.exe --version` printe
 - Both workflows pass `actionlint 1.7.12`, `shellcheck`, and PyYAML parsing locally, and have now
   **run on GitHub**; see §4.6 for run IDs and outcomes.
 
-### 4.6 GitHub-hosted CI and v1.0.0 release evidence
+### 4.6 GitHub-hosted CI and v1.0.0 / v1.0.1 release evidence
 
-Repository: `https://github.com/meetgajjar04/CipherNest` (public; branch `main`; tag `v1.0.0` at
-commit `38e4348`). All runs below were observed on 2026-12-28 via the GitHub API/`gh run view`.
+Repository: `https://github.com/meetgajjar04/CipherNest` (public; branch `main`). Tag `v1.0.0` is at
+commit `38e4348` (2026-12-28); tag `v1.0.1` is at commit `184a739` (2026-12-30). All runs below were
+observed via the GitHub API/`gh run view`.
 
 | Workflow run | Ref | Result | Jobs |
 |--------------|-----|--------|------|
 | CI `52328743461` | `main` @ `403814c` | **success** (23m18s) | Dependency audit `success`; Quality (ubuntu-latest) `success` (15:43:02–15:57:13 UTC); Quality (windows-latest) `success` (15:42:57–16:03:40 UTC); Windows bundle smoke build `success` (16:03:44–16:06:11 UTC) |
 | CI `52333685835` | `main` @ `38e4348` | **success** (17m58s) | Dependency audit `success` (16:10:33–16:10:54 UTC); Quality (ubuntu-latest) `success` (16:10:33–16:24:27 UTC); Quality (windows-latest) `success` (16:10:28–16:26:39 UTC); Windows bundle smoke build `success` (16:26:41–16:28:23 UTC) |
 | Release `52333749432` | tag `v1.0.0` @ `38e4348` | **success** | Windows installer `success` (16:10:48–16:13:16 UTC); Linux bundle and AppImage `success` (16:10:53–16:13:36 UTC) |
+| CI `52768935642` | `main` @ `184a739` | **success** (5m03s) | Dependency audit `success` (14:21:51–14:22:19 UTC); Quality (ubuntu-latest) `success` (14:21:49–14:22:57 UTC); Quality (windows-latest) `success` (14:21:46–14:24:55 UTC); Windows bundle smoke build `success` (14:24:56–14:26:46 UTC) |
+| Release `52768941334` | tag `v1.0.1` @ `184a739` | **success** (2m46s) | Windows installer `success` (14:21:47–14:24:30 UTC); Linux bundle and AppImage `success` (14:21:52–14:23:51 UTC); all six assets uploaded |
 
 Earlier failed runs (for transparency): CI `52324075886` (Ubuntu quality failed on cross-platform
 `ctypes.wintypes`/`ctypes.windll`), CI `52324568306` (Ubuntu/Windows quality + audit passed, Windows
@@ -400,6 +421,51 @@ Post-release verification performed on the downloaded assets (Windows 11 host, 2
 Artifacts remain **unsigned**; the release is labeled Beta, and `Development Status :: 4 - Beta`
 stays in `pyproject.toml`.
 
+#### 1.0.1 UI layout fix release (2026-12-30)
+
+Tag `v1.0.1` (commit `184a739`) triggered CI run `52768935642` and Release run `52768941334`; both
+completed with `success`. The tag fixed the visual defects reported after 1.0.0; see
+[CHANGELOG.md](../CHANGELOG.md) for the full list. Cryptographic formats, vault schema, and KDF
+parameters are unchanged from 1.0.0.
+
+**Published GitHub Release:** `https://github.com/meetgajjar04/CipherNest/releases/tag/v1.0.1`
+(title `CipherNest 1.0.1 (Beta)`, `draft=false`, `prerelease=false`, marked Latest, published
+`2026-12-30T14:23:46Z`; custom download/checksum/verification/limitations notes replace the
+auto-generated commit list). Assets observed via the GitHub API and downloaded into a temp
+directory on 2026-12-30:
+
+| Asset | Size (bytes) | SHA-256 (attached checksum file and GitHub digest) |
+|-------|-------------:|----------------------------------------------------|
+| `CipherNest-1.0.1-Setup.exe` | 35,946,664 | `7cc879e45ae0c48291b8da62b293a36098f116a2e031d87b9f781a2866e05e9b` |
+| `CipherNest-1.0.1-windows-x64-portable.zip` | 53,869,257 | `6e585536c96104a0cc3d41f83c541918036ad066e491df4eb81031d52058811d` |
+| SHA256SUMS-windows-x64.txt | 203 | `fcf10e9cd606b3d674072f10da81f8293af563a935474019844b53ddb012e906` |
+| `CipherNest-1.0.1-x86_64.AppImage` | 80,996,856 | `c96abdd485a470ad9b0239f3cc56ff32db2a1c49e737bcd37fb51c5b285a2613` |
+| `CipherNest-1.0.1-linux-x86_64.tar.gz` | 87,859,852 | `7a5d2e570e04e2ddb5b543e4c51daeb0f822db9bed7b885e0efa9be7bb39761b` |
+| SHA256SUMS-linux-x86_64.txt | 202 | `6522219d150dd99c084328c4d9d8c906691925b34e870666468233a7e355bfc1` |
+
+Post-release verification performed on the downloaded assets (Windows 11 host, 2026-12-30):
+
+- `gh release download v1.0.1` fetched all six assets; local `Get-FileHash -Algorithm SHA256`
+  matched both checksum files for all four binary artifacts, and GitHub reported the same
+  `sha256:` digests.
+- `Get-AuthenticodeSignature` on `CipherNest-1.0.1-Setup.exe` returned `NotSigned`.
+- Portable zip extracted (333 extracted files/directories): `CipherNest.exe --version` → exit 0,
+  stdout `CipherNest 1.0.1`, empty stderr. Launched the extracted GUI with a fresh
+  `CIPHERNEST_DATA_DIR`: window title `CipherNest` appeared, `CloseMainWindow()` exited 0 with no
+  leftover process, and the data directory contained `vault.sqlite3`, `attachments`, `backups`, and
+  `logs`.
+- Installer silent per-user install (`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER
+  /NOICONS /DIR=<temp>`) → exit 0, 306 installed files (136,362,603 bytes); the HKCU uninstall entry
+  reported `DisplayVersion=1.0.1` and the temp install location. Installed `CipherNest.exe
+  --version` → exit 0, stdout `CipherNest 1.0.1`; installed GUI launch/close exited 0. Silent
+  uninstall (`unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`) → exit 0 and removed both the
+  install directory and uninstall registry entry, while the isolated data directory was preserved.
+- Linux assets were downloaded and checksum-verified only; they were built and headless
+  `--version`-smoke-tested on `ubuntu-22.04` in CI, not run on a Linux desktop.
+
+Artifacts remain **unsigned**; the release is labeled Beta, and `Development Status :: 4 - Beta`
+stays in `pyproject.toml`.
+
 ## 5. Feature Implementation Status
 
 Every functional requirement area in [REQUIREMENTS.md](REQUIREMENTS.md) is mapped to modules and
@@ -432,7 +498,7 @@ tests in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Summary by area:
 | Logging and private file permissions | **Implemented + tested (best-effort FS modes)** | `tests/unit/test_logging_permissions.py` covers rotating private log handler and private dir/file helpers; full data-dir/log scan in `tests/security/test_no_plaintext_leaks.py`; Windows ACL hardening not claimed |
 | Security event log (500 newest) | **Implemented + tested** | Event types/metadata documented in [SECURITY_ARCHITECTURE.md](SECURITY_ARCHITECTURE.md) |
 
-## 6. Not Implemented or Out of Scope for 1.0.0
+## 6. Not Implemented or Out of Scope for 1.0.x
 
 These items are **not** present or **not verified** and must not be described as complete:
 
@@ -446,7 +512,7 @@ These items are **not** present or **not verified** and must not be described as
   Linux desktop verification of the CI-built AppImage/tarball (GUI, tray, D-Bus hooks, XDG
   autostart, file modes, scaling); clean-VM installer/upgrade verification. The Linux PyInstaller
   bundle, AppImage, tarball, and hosted CI/release runs are no longer unbuilt/unrun: they completed
-  in release run `52333749432` with a headless frozen `--version` smoke test only.
+  in release runs `52333749432` and `52768941334` with a headless frozen `--version` smoke test only.
 - Real-OS automation of tray menus, login-time autostart, session-lock/suspend notification
   delivery, Linux D-Bus/XDG runtime behavior, real Windows ACL hardening, contrast/DPI accessibility
   audits, and a 5,000-record performance benchmark.
@@ -458,8 +524,11 @@ These items are **not** present or **not verified** and must not be described as
 - Code-signed release artifacts (the published Windows installer/executable remain unsigned;
   `Get-AuthenticodeSignature` reports `NotSigned`, so SmartScreen / Unknown Publisher warnings
   apply).
-- Independent third-party security audit and reproducible-build attestation (the v1.0.0 release was
-  published by the GitHub Actions release workflow, but builds are not reproducible/attested).
+- Independent third-party security audit and reproducible-build attestation (the v1.0.0 and v1.0.1
+  releases were published by the GitHub Actions release workflow, but builds are not
+  reproducible/attested).
+- Real multi-monitor/mixed-DPI, OS font-scaling, screen-reader, and formal contrast audits for the
+  UI; visual checks used captured screenshots and headless geometry audits on the dev host.
 
 ## 7. Security Posture and Limitations (Short Form)
 
@@ -521,17 +590,19 @@ Full details and mitigations: [SECURITY_ARCHITECTURE.md](SECURITY_ARCHITECTURE.m
 - Decision records: [docs/adr/](adr/) (index + 8 ADRs).
 - Screenshots: 13 PNG files under [docs/screenshots/](screenshots/), generated by
   `scripts/capture_screenshots.py` against a throwaway demo vault with fabricated data.
-- Generated assets: 132 files across `assets/` (branding PNG/SVG/ICO), `src/ciphernest/assets/`
-  (icons, branding SVG, EFF wordlist + license), and `packaging/linux/icons/` (hicolor PNGs).
+- Generated assets: 132 generated files across `assets/` (branding PNG/SVG/ICO), `src/ciphernest/assets/`
+  (icons, branding SVG, EFF wordlist + license), and `packaging/linux/icons/` (hicolor PNGs), plus six
+  hand-authored deterministic SVG widget glyphs in `src/ciphernest/assets/widgets/` (checkbox checks
+  and combo/spin chevrons, dark and light) packaged as package data.
   SVG/text outputs are byte-deterministic and verified in CI; raster PNG/ICO previews matched on the
   dev host but differed slightly on the GitHub Windows runner (not used by the CI asset check).
-- Tests: 25 modules / 329 test functions / 420 collected cases under `tests/unit`,
+- Tests: 27 modules / 341 test functions / 432 collected cases under `tests/unit`,
   `tests/integration`, `tests/gui`, and `tests/security`.
-- Git/release: public repository `https://github.com/meetgajjar04/CipherNest`, `main` branch, tag
-  `v1.0.0` (annotated, commit `38e4348`), GitHub Release `v1.0.0` published 2026-12-28 with six
-  assets and custom Beta/download/checksum/limitations notes (§4.6). Build outputs (`build/`,
-  `dist/`), `.venv/`, caches, `.coverage`, `.hypothesis/`, and any vault/backup/export files are
-  ignored.
+- Git/release: public repository `https://github.com/meetgajjar04/CipherNest`, `main` branch, tags
+  `v1.0.1` (annotated, commit `184a739`, published 2026-12-30) and `v1.0.0` (commit `38e4348`,
+  published 2026-12-28), each with six release assets and custom Beta/download/checksum/limitations
+  notes (§4.6). Build outputs (`build/`, `dist/`), `.venv/`, caches, `.coverage`, `.hypothesis/`, and
+  any vault/backup/export files are ignored.
 
 ## 9. How to Reproduce the Checks
 
@@ -563,7 +634,7 @@ git diff --exit-code -- assets/icons assets/branding/ciphernest-icon.svg assets/
 $out = Join-Path $env:TEMP "cn-version.txt"
 $p = Start-Process -FilePath "dist\CipherNest\CipherNest.exe" -ArgumentList "--version" `
   -RedirectStandardOutput $out -PassThru -Wait -NoNewWindow
-"exit=$($p.ExitCode) output=$((Get-Content -Raw $out).Trim())"   # expected: exit=0 output=CipherNest 1.0.0
+"exit=$($p.ExitCode) output=$((Get-Content -Raw $out).Trim())"   # expected: exit=0 output=CipherNest 1.0.1
 
 # Installer + portable zip
 $iscc = @(
@@ -573,10 +644,10 @@ $iscc = @(
 ) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
 if (-not $iscc) { throw "ISCC.exe not found; install Inno Setup 6" }
 & $iscc "packaging\windows\installer.iss"
-Compress-Archive -Path "dist\CipherNest\*" -DestinationPath "dist\CipherNest-1.0.0-windows-x64-portable.zip"
+Compress-Archive -Path "dist\CipherNest\*" -DestinationPath "dist\CipherNest-1.0.1-windows-x64-portable.zip"
 Get-FileHash -Algorithm SHA256 -LiteralPath `
-  "dist\installer\CipherNest-1.0.0-Setup.exe", `
-  "dist\CipherNest-1.0.0-windows-x64-portable.zip", `
+  "dist\installer\CipherNest-1.0.1-Setup.exe", `
+  "dist\CipherNest-1.0.1-windows-x64-portable.zip", `
   "dist\CipherNest\CipherNest.exe"
 
 # GUI smoke test against a throwaway data directory (use a real desktop session, not offscreen):

@@ -135,7 +135,7 @@ tests/
    security summary, restore, shutdown), and asserts zero attempts. `TestOptInRequestAudit` checks
    that the real `BreachChecker` makes one HTTPS GET to
    `https://api.pwnedpasswords.com/range/<5-char-prefix>` with `Add-Padding: true`,
-   `Accept: text/plain`, `User-Agent: CipherNest/1.0.0`, no body, and no full password, full SHA-1
+   `Accept: text/plain`, `User-Agent: CipherNest/1.0.1`, no body, and no full password, full SHA-1
    digest, or 35-character suffix in URL/body/headers; the controller opt-in path is exercised with
    a fake `urlopen` and the socket blockers active. Automated tests never call the live HIBP
    service; a manual probe is recorded in [PROJECT_STATUS.md](PROJECT_STATUS.md).
@@ -250,30 +250,39 @@ coverage-enabled run exits non-zero if total branch coverage drops below 80%.
   Linux AppImage/tarball/checksum artifacts on `v*` tags or manual dispatch (see
   [WINDOWS_BUILD.md](WINDOWS_BUILD.md) and [LINUX_BUILD.md](LINUX_BUILD.md)).
 - Locally, both workflow files pass `actionlint` 1.7.12 and PyYAML parsing; the Linux build scripts
-  and `AppRun` pass `shellcheck` 0.10.0 with `-x -S warning`. **Both workflows also ran on GitHub
-  on 2026-12-28:** CI run `52328743461` (commit `403814c`) passed Quality on Ubuntu and Windows,
-  Dependency audit, and Windows bundle smoke build; CI run `52333685835` covers the tagged commit
-  `38e4348`; release run `52333749432` (tag `v1.0.0`) passed the Windows installer and Linux
-  bundle/AppImage jobs and published six assets. The Linux artifacts completed a headless frozen
-  `--version` smoke test in CI; Flatpak is not built in CI and no real Linux desktop run exists.
-  Full run/job timestamps, asset hashes, and download verification are in
-  [PROJECT_STATUS.md](PROJECT_STATUS.md) §4.6.
+  and `AppRun` pass `shellcheck` 0.10.0 with `-x -S warning`. **Both workflows also ran on GitHub:**
+  CI run `52328743461` (commit `403814c`) passed Quality on Ubuntu and Windows, Dependency audit,
+  and Windows bundle smoke build; CI run `52333685835` covered the `v1.0.0` tag commit `38e4348`,
+  and release run `52333749432` (tag `v1.0.0`) passed the Windows installer and Linux
+  bundle/AppImage jobs and published six assets. For 1.0.1, CI run `52768935642` on commit
+  `184a739` passed all jobs and release run `52768941334` (tag `v1.0.1`) published six updated
+  assets. The Linux artifacts completed a headless frozen `--version` smoke test in CI; Flatpak is
+  not built in CI and no real Linux desktop run exists. Full run/job timestamps, asset hashes, and
+  download verification are in [PROJECT_STATUS.md](PROJECT_STATUS.md) §4.6.
 - Coverage is reported with `branch = true`, `skip_covered = true`, and omissions `ui/themes.py`,
-  `ui/icons.py`, `main.py`. The recorded 1.0.0 verification run and per-module gaps are listed in
+  `ui/icons.py`, `main.py`. The recorded 1.0.1 verification run and per-module gaps are listed in
   [PROJECT_STATUS.md](PROJECT_STATUS.md). A failing test, coverage below 80%, lint error, type error,
   Bandit finding, or dependency vulnerability fails the gate.
-- Windows artifacts were built and smoke-tested locally: PyInstaller bundle (258 files,
+- Windows artifacts were built and smoke-tested locally during 1.0.0: PyInstaller bundle (258 files,
   129,613,294 bytes), Inno Setup 6.7.4 installer (`CipherNest-1.0.0-Setup.exe`, 37,376,537 bytes),
   portable zip (53,198,671 bytes), and SHA-256 checksums. Silent install, installed `--version`/GUI
   launch/close, silent uninstall (preserving user data), and extracted portable-zip smoke tests all
   exited 0. Details and hashes are in [WINDOWS_BUILD.md](WINDOWS_BUILD.md).
-- The GitHub release run `52333749432` rebuilt the Windows assets independently (installer
-  35,946,570 bytes, portable zip 53,866,568 bytes, checksums; different hashes) and built the Linux
-  AppImage (80,992,760 bytes) and tarball (87,859,682 bytes). All four binaries were downloaded and
-  matched their attached checksum files and GitHub digests. The downloaded Windows portable zip and
-  installer passed the same `--version`/GUI/silent install/uninstall smoke checks; the downloaded
-  Linux binaries were not run on this Windows host. Linux desktop, tray, D-Bus, XDG-autostart, and
-  scaling behavior remain manually unverified; Flatpak remains unbuilt.
+- The 1.0.1 release run `52768941334` rebuilt the Windows assets independently (installer
+  35,946,664 bytes, portable zip 53,869,257 bytes, checksums; different hashes) and built the Linux
+  AppImage (80,996,856 bytes) and tarball (87,859,852 bytes). All six assets were downloaded; the
+  four binaries matched their attached checksum files and GitHub digests. The downloaded Windows
+  portable zip and installer passed the same `--version`/GUI/silent install/uninstall smoke checks
+  (portable extraction 333 entries, uninstall `DisplayVersion=1.0.1`, uninstall preserves isolated
+  data); the downloaded Linux binaries were not run on this Windows host. Linux desktop, tray,
+  D-Bus, XDG-autostart, and scaling behavior remain manually unverified; Flatpak remains unbuilt.
+- UI layout regressions are covered by `tests/unit/test_themes.py` (no `999px` radii, transparent
+  stacked widgets, packaged SVG glyph existence/XML validity, checkbox and arrow subcontrol rules)
+  and `tests/gui/test_layout_regressions.py` (outer page margins, compact step chips, auth-card
+  surface pixel check, compact type badge, `ElidedLabel` elision/tooltips, toast timer lifetime).
+  Visual inspection still relies on captured screenshots and a throwaway 46-view geometry audit at
+  1120×720, 1320×840, and 1860×1000, dark/light, and 125%/150% scaling; there is no committed
+  pixel-diff baseline or real multi-monitor/OS-font-scaling test.
 
 ## 9. Manual Verification Checklist (Release)
 

@@ -260,7 +260,7 @@ Each scenario lists the attack, impact, controls, residual risk, and verificatio
 - **Controls:** PyInstaller onedir bundles in one directory; no dynamic plugin loading; no update
   mechanism fetching code; signed release artifacts are a roadmap item, not yet claimed. Installer
   requires no elevation in per-user mode; user should verify hashes/signatures from releases.
-- **Residual risk:** Unsigned 1.0.0 builds can be replaced or Trojanized. Code signing and reproducible
+- **Residual risk:** Unsigned 1.0.x builds can be replaced or Trojanized. Code signing and reproducible
   builds are recommended before public distribution.
 - **Tests:** Windows bundle smoke build in `.github/workflows/ci.yml`; signing/reproducible builds are
   not implemented.
@@ -335,7 +335,7 @@ Each scenario lists the attack, impact, controls, residual risk, and verificatio
 | SSD/filesystem retention of ciphertext | Medium | Accepted; `secure_delete` + rotation only reduce |
 | Offline guessing of weak master/backup passphrase | High | Reduced by Argon2id + policy; accepted |
 | Database rollback to older copy | Medium | Accepted; no remote freshness anchor |
-| Unsigned 1.0.0 binaries | High | Signing/reproducible builds on roadmap; verify release hashes |
+| Unsigned 1.0.x binaries | High | Signing/reproducible builds on roadmap; verify release hashes |
 | Dependency/parser zero-day | Medium | Bounds, minimal deps, audits; accepted |
 | Linux OS lock hooks vary by desktop | Low/Medium | Best effort; inactivity lock independent |
 | Clipboard history/cloud clipboard | Medium | Timeout clears clipboard; OS history outside app control |

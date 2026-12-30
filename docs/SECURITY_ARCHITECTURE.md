@@ -138,7 +138,7 @@ correct per-user boundary. Linux/macOS: `chmod` enforced in `platform/permission
   setting and explicitly clicks **Check for breaches** (which runs through `TaskRunner`). There is no
   background thread, timer, or startup call.
 - Request: `GET https://api.pwnedpasswords.com/range/<first-5-hex-of-SHA1>` with
-  `Add-Padding: true`, `User-Agent: CipherNest/1.0.0`, timeout 10 s, response bounded to 5 MiB.
+  `Add-Padding: true`, `User-Agent: CipherNest/1.0.1`, timeout 10 s, response bounded to 5 MiB.
 - The remaining 35 hex characters never leave the machine; the password itself never leaves the
   machine; results are matched in memory and not persisted.
 - TLS certificate validation uses the system trust store via `urllib.request` defaults. A network

@@ -9,33 +9,38 @@ Flatpak manifest with a build wrapper. The GitHub release workflow runs these bu
 
 Read this before relying on the scripts:
 
-- The Linux packaging files were built on GitHub's `ubuntu-22.04` runner by the tag-triggered
-  `Release` workflow, run `52333749432` on 2026-12-28 (tag `v1.0.0`, commit `38e4348`). The
-  `Linux bundle and AppImage` job succeeded (16:10:53–16:13:36 UTC), ran the frozen bundle's
-  `--version` check headlessly (expected `CipherNest 1.0.0`), and attached these assets to the
-  public release at `https://github.com/meetgajjar04/CipherNest/releases/tag/v1.0.0`:
+- The latest Linux packaging files were built on GitHub's `ubuntu-22.04` runner by the tag-triggered
+  `Release` workflow, run `52768941334` on 2026-12-30 (tag `v1.0.1`, commit `184a739`). The
+  `Linux bundle and AppImage` job succeeded (14:21:52–14:23:51 UTC), ran the frozen bundle's
+  `--version` check headlessly (expected `CipherNest 1.0.1`), and attached these assets to the
+  public release at `https://github.com/meetgajjar04/CipherNest/releases/tag/v1.0.1`:
 
   | Asset | Size (bytes) | SHA-256 |
   |-------|-------------:|---------|
-  | `CipherNest-1.0.0-x86_64.AppImage` | 80,992,760 | `ea436131dea55f78c5981b20142a8df2fc6e65bb42b08ff6eb5b7865015d8533` |
-  | `CipherNest-1.0.0-linux-x86_64.tar.gz` | 87,859,682 | `9f855396cc3237502e56509a1d557be5196f2779b5dc7430d8003f06aa77411f` |
+  | `CipherNest-1.0.1-x86_64.AppImage` | 80,996,856 | `c96abdd485a470ad9b0239f3cc56ff32db2a1c49e737bcd37fb51c5b285a2613` |
+  | `CipherNest-1.0.1-linux-x86_64.tar.gz` | 87,859,852 | `7a5d2e570e04e2ddb5b543e4c51daeb0f822db9bed7b885e0efa9be7bb39761b` |
   | SHA256SUMS-linux-x86_64.txt | 202 | (checksums for both files above) |
 
   The downloaded assets were hashed on the Windows host and matched this checksum file and the
   GitHub asset digests. They were **not executed on Linux outside the CI smoke test**.
-- **Not verified on a Linux desktop:** the Windows 11 development machine used for 1.0.0 could not
-  launch the Linux GUI. AppImage FUSE/extraction startup, tray host integration, lock-on-session
-  hooks, XDG autostart, file-mode enforcement, and display scaling remain unverified at runtime.
-  The Ubuntu quality CI job runs the automated test suite on `ubuntu-latest` (green in CI runs
-  `52328743461` and `52333685835`), and adapter logic is unit-tested with fakes, but that is not a
-  substitute for a real desktop run.
+- The first Linux release was built the same way in run `52333749432` on 2026-12-28 (tag `v1.0.0`,
+  commit `38e4348`): AppImage `CipherNest-1.0.0-x86_64.AppImage` (80,992,760 bytes, SHA-256
+  `ea436131dea55f78c5981b20142a8df2fc6e65bb42b08ff6eb5b7865015d8533`) and tarball
+  `CipherNest-1.0.0-linux-x86_64.tar.gz` (87,859,682 bytes, SHA-256
+  `9f855396cc3237502e56509a1d557be5196f2779b5dc7430d8003f06aa77411f`).
+- **Not verified on a Linux desktop:** the Windows 11 development machine could not launch the
+  Linux GUI. AppImage FUSE/extraction startup, tray host integration, lock-on-session hooks, XDG
+  autostart, file-mode enforcement, and display scaling remain unverified at runtime. The Ubuntu
+  quality CI job runs the automated test suite on `ubuntu-latest` (green in CI runs
+  `52328743461`, `52333685835`, and `52768935642`), and adapter logic is unit-tested with fakes,
+  but that is not a substitute for a real desktop run.
 - The Flatpak manifest/build script has not been executed even in CI; treat Flatpak as
-  provided-but-unverified in 1.0.0 and validate it on your target distribution.
+  provided-but-unverified in 1.0.x and validate it on your target distribution.
 - Lock-on-session-lock/suspend hooks rely on D-Bus services (`org.freedesktop.ScreenSaver`,
   `org.freedesktop.login1`) that may be absent or behave differently across desktops/compositors;
   they are best-effort. Inactivity auto-lock and manual lock always work. Tray support requires a
   StatusNotifier/AppIndicator host.
-- No code signing or reproducible builds are provided for 1.0.0.
+- No code signing or reproducible builds are provided.
 - Locally on Windows, the Linux build scripts and `AppRun` pass `shellcheck -x -S warning` and
   `bash -n`, both workflows pass `actionlint`, and the workflow YAML parses. The first release
   attempt (run `52333026032`) failed because `build_appimage.sh` rejected a PATH-resolved
@@ -77,7 +82,7 @@ Use `".[dev]"` instead if you also want tests/lint/mypy/bandit.
 Run from source to check the environment:
 
 ```bash
-python -m ciphernest.main --version     # CipherNest 1.0.0
+python -m ciphernest.main --version     # CipherNest 1.0.1
 python -m ciphernest.main               # GUI; default data dir ~/.local/share/CipherNest
 # Isolated data directory:
 CIPHERNEST_DATA_DIR=/tmp/ciphernest-dev python -m ciphernest.main
@@ -125,7 +130,7 @@ Environment variables understood by the script:
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `PYTHON` | `<repo>/.venv/bin/python` | Python interpreter with PyInstaller and project deps |
-| `VERSION` | `1.0.0` | Version string in output filename |
+| `VERSION` | `1.0.1` | Version string in output filename |
 | `ARCH` | `x86_64` | Arch passed to `appimagetool` / output filename |
 | `APPIMAGETOOL` | `appimagetool` on `PATH` | Path to appimagetool |
 | `APPIMAGETOOL_FLAGS` | empty | Extra flags, e.g. `--appimage-extract-and-run` when FUSE is unavailable |
@@ -138,7 +143,7 @@ What the script does:
 3. Assembles `build/AppDir`: bundle under `usr/bin/`, `AppRun`, top-level `.desktop`, application
    `.desktop` under `usr/share/applications`, AppStream metainfo, hicolor icons (both `ciphernest`
    and `org.ciphernest.CipherNest` names), top-level `ciphernest.png` and `.DirIcon`.
-4. Runs `appimagetool --no-appstream` to produce `dist/CipherNest-1.0.0-x86_64.AppImage`.
+4. Runs `appimagetool --no-appstream` to produce `dist/CipherNest-1.0.1-x86_64.AppImage`.
 
 The AppImage entry point is `packaging/linux/AppRun`:
 
@@ -151,21 +156,21 @@ exec "$HERE/usr/bin/ciphernest" "$@"
 Manual smoke check:
 
 ```bash
-chmod +x dist/CipherNest-1.0.0-x86_64.AppImage
-dist/CipherNest-1.0.0-x86_64.AppImage --version
-CIPHERNEST_DATA_DIR=/tmp/ciphernest-appimage-smoke dist/CipherNest-1.0.0-x86_64.AppImage
+chmod +x dist/CipherNest-1.0.1-x86_64.AppImage
+dist/CipherNest-1.0.1-x86_64.AppImage --version
+CIPHERNEST_DATA_DIR=/tmp/ciphernest-appimage-smoke dist/CipherNest-1.0.1-x86_64.AppImage
 ```
 
 ## 5. Portable tarball
 
 ```bash
-tar -C dist/linux -czf dist/CipherNest-1.0.0-linux-x86_64.tar.gz ciphernest
+tar -C dist/linux -czf dist/CipherNest-1.0.1-linux-x86_64.tar.gz ciphernest
 ```
 
 Extract and run `ciphernest/ciphernest`. This is the artifact the Linux release job uploads next to
 the AppImage.
 
-## 6. Flatpak (provided, unverified in 1.0.0)
+## 6. Flatpak (provided, unverified in 1.0.x)
 
 Manifest: `packaging/linux/flatpak/org.ciphernest.CipherNest.yml`
 Runtime: `org.freedesktop.Platform//24.08` / `org.freedesktop.Sdk//24.08`
@@ -183,7 +188,7 @@ bash packaging/linux/build_flatpak.sh
    from the manifest directory (the generated JSON is not committed).
 3. Runs `flatpak-builder --force-clean --repo=build/flatpak/repo build/flatpak/files
    packaging/linux/flatpak/org.ciphernest.CipherNest.yml`.
-4. Exports `dist/CipherNest-1.0.0-x86_64.flatpak`.
+4. Exports `dist/CipherNest-1.0.1-x86_64.flatpak`.
 
 Manifest notes: the application module installs the project with
 `pip3 install --no-deps --no-build-isolation --prefix=${FLATPAK_DEST} .` from `pyproject.toml`,

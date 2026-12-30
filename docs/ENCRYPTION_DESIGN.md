@@ -1,6 +1,6 @@
 # CipherNest — Encryption Design
 
-This document specifies every cryptographic construction used by CipherNest 1.0.0. Primitives are
+This document specifies every cryptographic construction used by CipherNest 1.0.x. Primitives are
 provided by PyCA `cryptography` and `argon2-cffi`; no cryptographic algorithm is implemented by the
 project except the RFC 6238 TOTP calculation (a standard MAC-based construction over `hmac`/`hashlib`,
 validated against RFC test vectors) and container framing.

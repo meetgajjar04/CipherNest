@@ -168,5 +168,5 @@ Password Manager/
 
 The authoritative, evidence-based status is maintained in
 [PROJECT_STATUS.md](PROJECT_STATUS.md). Documentation distinguishes designed behavior from verified,
-tested behavior. As of the 1.0.0 release, all features listed as in scope above are implemented and
+tested behavior. As of the 1.0.x releases, all features listed as in scope above are implemented and
 covered by the automated suite; no independent third-party security audit has been performed yet.
