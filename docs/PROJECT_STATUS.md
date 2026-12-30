@@ -463,11 +463,23 @@ Post-release verification performed on the downloaded assets (Windows 11 host, 2
   install directory and uninstall registry entry, while the isolated data directory was preserved.
 - Linux assets were downloaded and checksum-verified only; they were built and headless
   `--version`-smoke-tested on `ubuntu-22.04` in CI, not run on a Linux desktop.
-- The verified 1.0.1 assets are also copied into the repository for direct download:
-  `downloads/windows/` (Setup, portable zip, checksum file, README) and `downloads/linux/`
-  (AppImage, tarball, checksum file, README). SHA-256 hashes were re-checked after copying and
-  match the table above. The `downloads/` READMEs explain verification and the unsigned/experimental
-  status; GitHub Releases remains the canonical latest source.
+- The CI-built 1.0.1 assets for Linux are copied into the repository for direct download under
+  `downloads/linux/` (AppImage, tarball, checksum file, README); SHA-256 hashes were re-checked
+  after copying and match the table above. `downloads/windows/` instead holds a fresh local
+  unsigned rebuild from `main` commit `0816dd0` (product code identical to tag `v1.0.1`):
+  `CipherNest-1.0.1-Setup.exe` 37,373,349 bytes, SHA-256
+  `74ebd9b97027c76f649b466c5f92f84c16887f2a4e79eb20723a3baac85e7b8e`;
+  `CipherNest-1.0.1-windows-x64-portable.zip` 53,203,299 bytes, SHA-256
+  `a908a84ddb6a6a6bb0b2c0bd59a894f59f2bf8e1c4548e46941b82571a591f25`; and
+  `downloads/windows/SHA256SUMS-windows-x64.txt` (201 bytes as committed with LF endings;
+  203 bytes in the local CRLF build output), SHA-256 of the committed file
+  `fc3276e0dc48c0d45bc6a3caf8a10b1d69322126e978bdb135a4b2fe24c66b95` (local CRLF copy
+  `ece8f8602664d84bb31aa0d4f084ec693ec6c1473afe9fbd8a432ace843cff26`). That local build was
+  smoke-tested (checksum match, portable extraction + `--version`/GUI, silent install/uninstall,
+  HKCU `DisplayVersion=1.0.1`, uninstall preserves data) and remains `NotSigned`; its hashes
+  differ from the workflow-built 1.0.1 release attachments listed above. The `downloads/` READMEs
+  explain verification and the unsigned/experimental status; GitHub Releases remains the
+  canonical tagged release.
 
 Artifacts remain **unsigned**; the release is labeled Beta, and `Development Status :: 4 - Beta`
 stays in `pyproject.toml`.

@@ -45,11 +45,12 @@ Get-FileHash -Algorithm SHA256 .\CipherNest-1.0.1-windows-x64-portable.zip
 Get-Content .\SHA256SUMS-windows-x64.txt
 ```
 
-**Direct repository copies:** the 1.0.1 Windows installer, portable zip, and checksum file are also
-checked into [`downloads/windows/`](downloads/windows/README.md), and the experimental Linux AppImage,
-tarball, and checksum file are in [`downloads/linux/`](downloads/linux/README.md). These are
-version-pinned copies of the release assets — GitHub Releases remains the canonical source for the
-latest version. Always verify the SHA-256 hash, whichever location you download from.
+**Direct repository copies:** a fresh local unsigned 1.0.1 build of the Windows installer, portable
+zip, and checksum file is checked into [`downloads/windows/`](downloads/windows/README.md) (same
+product code as `v1.0.1`; its hashes differ from the CI-built release attachments), and the
+experimental Linux AppImage, tarball, and checksum file are in
+[`downloads/linux/`](downloads/linux/README.md). GitHub Releases remains the canonical source for
+the tagged release. Always verify the SHA-256 hash, whichever location you download from.
 
 > **Unsigned beta — use with care.** Only run a download whose SHA-256 matches the checksum file
 > attached to the same GitHub release. Keep encrypted backups and test a restore before relying on

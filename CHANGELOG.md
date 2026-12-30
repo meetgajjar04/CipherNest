@@ -7,9 +7,11 @@ All notable changes to CipherNest are documented in this file. The format follow
 
 ### Added
 
-- Direct repository download folders: `downloads/windows/` holds the 1.0.1 installer, portable zip,
-  checksum file, and usage/verification README; `downloads/linux/` holds the 1.0.1 AppImage, tarball,
-  checksum file, and usage/verification README. GitHub Releases remains the canonical latest source.
+- Direct repository download folders: `downloads/windows/` holds a fresh locally rebuilt unsigned
+  1.0.1 installer, portable zip, checksum file, and usage/verification README (built from `main`
+  commit `0816dd0`; same product code as tag `v1.0.1`, hashes differ from the CI release assets);
+  `downloads/linux/` holds the CI-built 1.0.1 AppImage, tarball, checksum file, and
+  usage/verification README. GitHub Releases remains the canonical tagged release.
 
 ## [1.0.1] — 2026-12-30
 
