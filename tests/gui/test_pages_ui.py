@@ -118,14 +118,15 @@ def test_generator_passphrase_mode_separators_and_word_counts(unlocked_window: A
     assert page.mode == "passphrase"
     assert page.stack.currentIndex() == 1
 
-    words = page.current_value.split("-")
-    assert len(words) == 5
+    values = page.current_value.split("-")
+    # Hyphenated EFF words add dash-delimited parts when "-" is the separator.
+    assert 5 <= len(values) <= 10
     assert any(char.isdigit() for char in page.current_value)  # include-number default
     assert "5 words" in page.entropy_label.text()
     assert "bits of entropy" in page.entropy_label.text()
 
     page.words_spin.setValue(8)
-    assert len(page.current_value.split("-")) == 8
+    assert 8 <= len(page.current_value.split("-")) <= 16
     assert "8 words" in page.entropy_label.text()
 
     index = page.separator_combo.findData("custom")

@@ -115,15 +115,18 @@ class TestPassphraseGenerator:
         assert secret.pool_size == 7776
         assert secret.entropy_bits == pytest.approx(5 * math.log2(7776) + math.log2(10))
         parts = secret.value.split("-")
-        assert len(parts) == 5
-        words = set(load_eff_wordlist())
-        digit_suffixes = 0
+        # Four EFF words contain a hyphen themselves (drop-down, felt-tip, t-shirt, yo-yo),
+        # so a dash separator can split those words into an extra part each.
+        assert 5 <= len(parts) <= 10
+        assert sum(part[-1].isdigit() for part in parts) == 1
+        words = load_eff_wordlist()
+        fragments = set(words)
+        for word in words:
+            if "-" in word:
+                fragments.update(word.split("-"))
         for part in parts:
-            if part[-1].isdigit():
-                digit_suffixes += 1
-                part = part[:-1]
-            assert part.lower() in words
-        assert digit_suffixes == 1
+            fragment = part[:-1] if part[-1].isdigit() else part
+            assert fragment.lower() in fragments
 
     def test_passphrase_options(self) -> None:
         secret = generate_passphrase(4, separator=".", capitalize=False, include_number=False)

@@ -406,7 +406,12 @@ class TestTotpAndGeneratorProperties:
         assert secret.kind == "passphrase"
         assert secret.word_count == word_count
         parts = secret.value.split(separator)
-        assert len(parts) == word_count
+        if separator == "-":
+            # Four EFF words themselves contain a hyphen (e.g. "t-shirt"), so a
+            # dash separator can yield more dash-delimited parts than words chosen.
+            assert word_count <= len(parts) <= word_count * 2
+        else:
+            assert len(parts) == word_count
         assert any(ch.isdigit() for ch in secret.value)
         assert secret.entropy_bits > 0
 
