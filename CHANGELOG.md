@@ -3,6 +3,14 @@
 All notable changes to CipherNest are documented in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning.
 
+## [Unreleased]
+
+### Added
+
+- Direct repository download folders: `downloads/windows/` holds the 1.0.1 installer, portable zip,
+  checksum file, and usage/verification README; `downloads/linux/` holds the 1.0.1 AppImage, tarball,
+  checksum file, and usage/verification README. GitHub Releases remains the canonical latest source.
+
 ## [1.0.1] — 2026-12-30
 
 UI layout and native-control rendering fixes reported after the 1.0.0 beta.

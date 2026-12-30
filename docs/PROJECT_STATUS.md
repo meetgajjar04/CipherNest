@@ -376,6 +376,7 @@ observed via the GitHub API/`gh run view`.
 | Release `52333749432` | tag `v1.0.0` @ `38e4348` | **success** | Windows installer `success` (16:10:48–16:13:16 UTC); Linux bundle and AppImage `success` (16:10:53–16:13:36 UTC) |
 | CI `52768935642` | `main` @ `184a739` | **success** (5m03s) | Dependency audit `success` (14:21:51–14:22:19 UTC); Quality (ubuntu-latest) `success` (14:21:49–14:22:57 UTC); Quality (windows-latest) `success` (14:21:46–14:24:55 UTC); Windows bundle smoke build `success` (14:24:56–14:26:46 UTC) |
 | Release `52768941334` | tag `v1.0.1` @ `184a739` | **success** (2m46s) | Windows installer `success` (14:21:47–14:24:30 UTC); Linux bundle and AppImage `success` (14:21:52–14:23:51 UTC); all six assets uploaded |
+| CI `52770759833` | `main` @ `4f050e0` | **success** (5m07s) | Dependency audit `success` (14:32:18–14:32:47 UTC); Quality (ubuntu-latest) `success` (14:32:11–14:33:59 UTC); Quality (windows-latest) `success` (14:32:06–14:35:07 UTC); Windows bundle smoke build `success` (14:35:09–14:37:09 UTC) |
 
 Earlier failed runs (for transparency): CI `52324075886` (Ubuntu quality failed on cross-platform
 `ctypes.wintypes`/`ctypes.windll`), CI `52324568306` (Ubuntu/Windows quality + audit passed, Windows
@@ -462,6 +463,11 @@ Post-release verification performed on the downloaded assets (Windows 11 host, 2
   install directory and uninstall registry entry, while the isolated data directory was preserved.
 - Linux assets were downloaded and checksum-verified only; they were built and headless
   `--version`-smoke-tested on `ubuntu-22.04` in CI, not run on a Linux desktop.
+- The verified 1.0.1 assets are also copied into the repository for direct download:
+  `downloads/windows/` (Setup, portable zip, checksum file, README) and `downloads/linux/`
+  (AppImage, tarball, checksum file, README). SHA-256 hashes were re-checked after copying and
+  match the table above. The `downloads/` READMEs explain verification and the unsigned/experimental
+  status; GitHub Releases remains the canonical latest source.
 
 Artifacts remain **unsigned**; the release is labeled Beta, and `Development Status :: 4 - Beta`
 stays in `pyproject.toml`.
@@ -601,8 +607,11 @@ Full details and mitigations: [SECURITY_ARCHITECTURE.md](SECURITY_ARCHITECTURE.m
 - Git/release: public repository `https://github.com/meetgajjar04/CipherNest`, `main` branch, tags
   `v1.0.1` (annotated, commit `184a739`, published 2026-12-30) and `v1.0.0` (commit `38e4348`,
   published 2026-12-28), each with six release assets and custom Beta/download/checksum/limitations
-  notes (§4.6). Build outputs (`build/`, `dist/`), `.venv/`, caches, `.coverage`, `.hypothesis/`, and
-  any vault/backup/export files are ignored.
+  notes (§4.6). Version-pinned 1.0.1 Windows and Linux assets plus per-platform READMEs and checksum
+  files are also committed under `downloads/windows/` and `downloads/linux/` for direct repository
+  download. Build outputs (`build/`, `dist/`), `.venv/`, caches, `.coverage`, `.hypothesis/`, and
+  any vault/backup/export files are ignored; `downloads/` is intentionally tracked and excluded
+  from pre-commit's large-file and private-key scans.
 
 ## 9. How to Reproduce the Checks
 

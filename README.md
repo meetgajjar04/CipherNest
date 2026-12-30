@@ -45,6 +45,12 @@ Get-FileHash -Algorithm SHA256 .\CipherNest-1.0.1-windows-x64-portable.zip
 Get-Content .\SHA256SUMS-windows-x64.txt
 ```
 
+**Direct repository copies:** the 1.0.1 Windows installer, portable zip, and checksum file are also
+checked into [`downloads/windows/`](downloads/windows/README.md), and the experimental Linux AppImage,
+tarball, and checksum file are in [`downloads/linux/`](downloads/linux/README.md). These are
+version-pinned copies of the release assets — GitHub Releases remains the canonical source for the
+latest version. Always verify the SHA-256 hash, whichever location you download from.
+
 > **Unsigned beta — use with care.** Only run a download whose SHA-256 matches the checksum file
 > attached to the same GitHub release. Keep encrypted backups and test a restore before relying on
 > CipherNest as your only copy of important credentials. CipherNest protects vault data at rest; it
@@ -63,7 +69,8 @@ First run:
 
 The default data directory is `%LOCALAPPDATA%\CipherNest`. Set `CIPHERNEST_DATA_DIR` to use a
 different folder (for example on a portable drive). Linux users can run from source or try the
-experimental AppImage/tarball attached to the release; see [docs/LINUX_BUILD.md](docs/LINUX_BUILD.md)
+experimental AppImage/tarball attached to the release or copied into
+[`downloads/linux/`](downloads/linux/README.md); see [docs/LINUX_BUILD.md](docs/LINUX_BUILD.md)
 for build steps, checksum verification, and the unverified Linux desktop behaviors.
 
 ## Highlights

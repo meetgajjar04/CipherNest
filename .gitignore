@@ -81,3 +81,7 @@ nosetests.xml
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# --- Published release assets committed for direct repository download ---
+!downloads/windows/**
+!downloads/linux/**

@@ -1,0 +1,2 @@
+c96abdd485a470ad9b0239f3cc56ff32db2a1c49e737bcd37fb51c5b285a2613  CipherNest-1.0.1-x86_64.AppImage
+7a5d2e570e04e2ddb5b543e4c51daeb0f822db9bed7b885e0efa9be7bb39761b  CipherNest-1.0.1-linux-x86_64.tar.gz
