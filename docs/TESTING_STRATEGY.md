@@ -276,6 +276,12 @@ coverage-enabled run exits non-zero if total branch coverage drops below 80%.
   (portable extraction 333 entries, uninstall `DisplayVersion=1.0.1`, uninstall preserves isolated
   data); the downloaded Linux binaries were not run on this Windows host. Linux desktop, tray,
   D-Bus, XDG-autostart, and scaling behavior remain manually unverified; Flatpak remains unbuilt.
+- A local 1.0.1 rebuild with the opt-in uninstaller data-removal option (committed as
+  `downloads/windows/CipherNest-1.0.1-Setup.exe`) was verified on 2027-01-01: silent uninstall with and
+  without `/DELETEALLDATA`, default `%LOCALAPPDATA%\CipherNest` deletion with temporary
+  backup/restore, shared and unverified data-folder handling, autostart value removal, interactive
+  checkbox default off, Cancel abort, checked deletion, and locked-file failure warning via Win32 UI
+  automation. Details are in [WINDOWS_BUILD.md](WINDOWS_BUILD.md) §10.
 - UI layout regressions are covered by `tests/unit/test_themes.py` (no `999px` radii, transparent
   stacked widgets, packaged SVG glyph existence/XML validity, checkbox and arrow subcontrol rules)
   and `tests/gui/test_layout_regressions.py` (outer page margins, compact step chips, auth-card
@@ -299,6 +305,10 @@ coverage-enabled run exits non-zero if total branch coverage drops below 80%.
 - [ ] CSV import and warned CSV/JSON exports; JSON export requires password; formula cells escaped.
 - [ ] Change password, regenerate recovery, reset via recovery, rotate data key incl. attachments.
 - [ ] Theme switch, tray minimize-to-tray, autostart toggle writes/removes expected OS entry.
-- [ ] Uninstaller leaves vault data intact; reinstall reopens existing vault.
+- [ ] Uninstaller keeps vault data when the delete-all box is left unchecked (or silent uninstall
+      omits `/DELETEALLDATA`) and reinstall reopens the existing vault; selecting the warning
+      dialog's checkbox (or passing `/DELETEALLDATA`) removes the vault and other CipherNest data,
+      with a failure warning if files are locked; unrelated files in a shared override folder are
+      preserved; the autostart entry is removed in every case.
 - [ ] Built artifacts on target platforms (Windows installer, Linux AppImage/Flatpak) verified on
       their target OS when release builds are produced.

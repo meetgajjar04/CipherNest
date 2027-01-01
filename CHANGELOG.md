@@ -8,10 +8,22 @@ All notable changes to CipherNest are documented in this file. The format follow
 ### Added
 
 - Direct repository download folders: `downloads/windows/` holds a fresh locally rebuilt unsigned
-  1.0.1 installer, portable zip, checksum file, and usage/verification README (built from `main`
-  commit `0816dd0`; same product code as tag `v1.0.1`, hashes differ from the CI release assets);
-  `downloads/linux/` holds the CI-built 1.0.1 AppImage, tarball, checksum file, and
-  usage/verification README. GitHub Releases remains the canonical tagged release.
+  1.0.1 installer (including the opt-in uninstaller data-removal option), portable zip, checksum
+  file, and usage/verification README (built from `main`; product code same as tag `v1.0.1`, hashes
+  differ from the CI release assets); `downloads/linux/` holds the CI-built 1.0.1 AppImage, tarball,
+  checksum file, and usage/verification README. GitHub Releases remains the canonical tagged release.
+- Windows uninstaller data-removal option: interactive uninstall shows a warning dialog with an
+  **unchecked-by-default** "Delete all CipherNest files and database" option covering
+  `vault.sqlite3`, attachments, automatic backups, logs, lock/journal files, and settings. Data is
+  deleted only when the user explicitly selects that option; leaving it unchecked preserves the
+  vault (the previous behavior). Silent uninstall keeps data unless `/DELETEALLDATA` is passed.
+  The uninstaller also removes the `CipherNest` HKCU Run autostart entry. Backups or exports saved
+  outside the data folder are not deleted. `downloads/windows/CipherNest-1.0.1-Setup.exe` was rebuilt
+  locally on 2027-01-01 (37,376,923 bytes, SHA-256
+  `dc311603658dd5594ce4e00a95042050baec8caf085c576b5a68f81dd99b3c88`, unsigned) and smoke-tested;
+  the checksum file and `downloads/windows/README.md` were updated, while GitHub Release v1.0.1
+  assets remain the earlier workflow-built binaries whose uninstaller preserves data (see
+  [docs/WINDOWS_BUILD.md](docs/WINDOWS_BUILD.md)).
 
 ## [1.0.1] — 2026-12-30
 

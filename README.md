@@ -69,7 +69,11 @@ First run:
    a password in one place.
 
 The default data directory is `%LOCALAPPDATA%\CipherNest`. Set `CIPHERNEST_DATA_DIR` to use a
-different folder (for example on a portable drive). Linux users can run from source or try the
+different folder (for example on a portable drive). On Windows, the uninstaller keeps your vault data
+by default; it shows a warning dialog with an unchecked-by-default **Delete all CipherNest files and
+database** option, and deletes data only if you explicitly select it. Silent uninstall
+(`/VERYSILENT`) keeps data unless `/DELETEALLDATA` is also passed. Backups or exports saved outside
+the data folder are not deleted by the uninstaller. Linux users can run from source or try the
 experimental AppImage/tarball attached to the release or copied into
 [`downloads/linux/`](downloads/linux/README.md); see [docs/LINUX_BUILD.md](docs/LINUX_BUILD.md)
 for build steps, checksum verification, and the unverified Linux desktop behaviors.

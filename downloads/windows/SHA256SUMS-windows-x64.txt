@@ -1,2 +1,2 @@
-74ebd9b97027c76f649b466c5f92f84c16887f2a4e79eb20723a3baac85e7b8e  CipherNest-1.0.1-Setup.exe
+dc311603658dd5594ce4e00a95042050baec8caf085c576b5a68f81dd99b3c88  CipherNest-1.0.1-Setup.exe
 a908a84ddb6a6a6bb0b2c0bd59a894f59f2bf8e1c4548e46941b82571a591f25  CipherNest-1.0.1-windows-x64-portable.zip

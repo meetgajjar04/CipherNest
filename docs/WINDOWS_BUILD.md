@@ -24,6 +24,10 @@ after downloading them from `https://github.com/meetgajjar04/CipherNest/releases
 - **No code signing is applied** to 1.0.1 (or 1.0.0) artifacts; expect SmartScreen/Unknown
   Publisher warnings. The 1.0.1 patch changed only UI layout/control rendering, theme styles, and
   related tests; packaging scripts only bumped the version.
+- Separately, a locally rebuilt unsigned 1.0.1 installer was committed under `downloads/windows/`
+  (37,376,923 bytes, SHA-256
+  `dc311603658dd5594ce4e00a95042050baec8caf085c576b5a68f81dd99b3c88`, `NotSigned`) with the opt-in
+  uninstaller data-removal option described in §10; its hashes differ from the release assets above.
 
 Earlier 1.0.0 evidence (tag `v1.0.0`, commit `38e4348`, 2026-12-28): the local development machine
 built a PyInstaller bundle (`dist\CipherNest\CipherNest.exe`, 258 files / 129,613,294 bytes),
@@ -139,7 +143,10 @@ if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with $LASTEXITCODE" }
 ```
 
 Output: `dist\installer\CipherNest-1.0.1-Setup.exe` (35,946,664 bytes for the published 1.0.1
-release build; the 1.0.0 local development build was 37,376,537 bytes).
+release build; the 1.0.0 local development build was 37,376,537 bytes). After the uninstaller
+data-removal option was added, a local unsigned rebuild on 2027-01-01 was 37,376,923 bytes, SHA-256
+`dc311603658dd5594ce4e00a95042050baec8caf085c576b5a68f81dd99b3c88` (see §10); this build is
+committed as `downloads/windows/CipherNest-1.0.1-Setup.exe`.
 
 Installer properties (`packaging/windows/installer.iss`):
 
@@ -154,9 +161,12 @@ Installer properties (`packaging/windows/installer.iss`):
   (`ciphernest.lock`), so a global mutex would wrongly block users who run isolated data
   directories side by side. Restart Manager handles closing the installed copy when the same
   installation is upgraded.
-- The uninstaller deliberately **leaves vault data in `%LOCALAPPDATA%\CipherNest`** (or the
-  configured `CIPHERNEST_DATA_DIR`). Tell users to remove that folder only if they intend to delete
-  the encrypted vault (and have backups/keys).
+- The uninstaller now offers an **opt-in full data removal** (interactive warning dialog with an
+  unchecked-by-default "Delete all CipherNest files and database" checkbox, showing the data folder
+  path and warning that deletion is permanent). Leaving it unchecked uninstalls only the program and
+  preserves `%LOCALAPPDATA%\CipherNest` (or `CIPHERNEST_DATA_DIR`), as before. Silent uninstall keeps
+  data unless `/DELETEALLDATA` is passed; in every mode the `CipherNest` HKCU Run autostart value is
+  removed. Details and the local smoke-test results are in §10 below.
 
 If Inno Setup is not installed, install it with `choco install innosetup -y` (as `release.yml`
 does) or download it from jrsoftware.org. Only the Inno Setup installer is needed for `ISCC.exe`.
@@ -242,6 +252,71 @@ run IDs, timestamps, asset hashes, and download verification.
 
 ## 10. Uninstall and data removal
 
-Uninstalling removes the installed program files and shortcuts but not `%LOCALAPPDATA%\CipherNest`
-(vault database, attachments, snapshots, logs, lock file). Removing that folder deletes the local
-vault; without a backup or the password/recovery key it cannot be restored.
+The uninstaller (`packaging/windows/installer.iss` `[Code]` section) always removes the installed
+program files, shortcuts, uninstall registry entry, and the `CipherNest` value under
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (autostart). Data removal is opt-in:
+
+- **Interactive uninstall:** during uninstaller initialization, a custom "Uninstall CipherNest" dialog
+  shows a warning and an **unchecked-by-default** checkbox, `Delete all CipherNest files and database
+  (vault, attachments, backups, logs)`, plus the resolved data-folder path. Clicking `Continue` with
+  the box unchecked preserves the data. Closing the dialog or choosing `Cancel` aborts the uninstall.
+  Only when the user ticks the box, clicks `Continue`, and then confirms the standard Inno
+  "CipherNest Uninstall" prompt does CipherNest delete the data folder.
+- **Silent uninstall:** `unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART` keeps data (no
+  prompt). Add `/DELETEALLDATA` to opt in to deleting the data folder, for example
+  `unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DELETEALLDATA`.
+- **Data directory:** `%LOCALAPPDATA%\CipherNest` by default, or `CIPHERNEST_DATA_DIR` when set in
+  the uninstaller's environment. It contains `vault.sqlite3` (plus SQLite `-wal`/`-shm`/`-journal`
+  sidecars), `attachments/`, `backups/`, `logs/`, `ciphernest.lock`, `.restore-journal.json`, and
+  temporary `.staging-*`, `.verify-*`, `.restore-stage-*`, `.restore-safety-*` work folders.
+- **Safety guards:** the default data folder is deleted recursively. A `CIPHERNEST_DATA_DIR` override
+  is accepted only on a local absolute drive path (not a drive root or known user/system folder) and
+  must contain CipherNest data markers. A dedicated override folder is deleted recursively; in a
+  shared folder only CipherNest's known files/subfolders are removed and unrelated files are left
+  untouched. If deletion is disabled or fails, interactive mode shows an error with the folder path
+  so it can be removed manually.
+- Backups (`.cnbak`/`.cnauto`) or exports saved outside the data folder are not tracked by the
+  uninstaller and are never deleted. Deleting the vault cannot be undone without a separate backup
+  and the password or recovery key.
+
+Local verification on 2027-01-01 (Windows 11 Pro x64, local unsigned rebuild
+`dist\installer\CipherNest-1.0.1-Setup.exe`, committed as
+`downloads/windows/CipherNest-1.0.1-Setup.exe`, 37,376,923 bytes, SHA-256
+`dc311603658dd5594ce4e00a95042050baec8caf085c576b5a68f81dd99b3c88`, Inno Setup 6.7.4 compile exit 0;
+the earlier workflow-built GitHub Release v1.0.1 installer predates this option and preserves data
+on uninstall):
+
+- Silent uninstall without `/DELETEALLDATA` (isolated `CIPHERNEST_DATA_DIR` containing an app-created
+  vault layout): exit 0, install directory and uninstall registry key removed, data folder and
+  `vault.sqlite3` preserved.
+- Silent uninstall with `/DELETEALLDATA` on a dedicated data folder (including dummy
+  `ciphernest.lock` and a `.staging-<hex>` work folder): exit 0, data folder removed completely.
+- Silent uninstall with `/DELETEALLDATA` on a shared folder containing "keep.txt" and
+  "other-folder\keep2.txt": exit 0; CipherNest entries (`vault.sqlite3`, `attachments`, `backups`,
+  `logs`, `ciphernest.lock`) removed; "keep.txt" and "other-folder\keep2.txt" preserved.
+- Default-folder test (the real `%LOCALAPPDATA%\CipherNest` was temporarily moved aside and restored
+  in a `finally` block): with a fake default data folder and dummy HKCU Run `CipherNest` value,
+  silent uninstall with `/DELETEALLDATA` removed the default data folder, the autostart value, the
+  install folder, and the uninstall registry key; the backup was restored afterward.
+- Interactive UI test via Win32 window automation: the "Uninstall CipherNest" dialog appeared with
+  the warning text, data-folder path, and checkbox state 0 (unchecked). Clicking `Continue` with it
+  unchecked and then `Yes` on the standard "CipherNest Uninstall" confirmation removed the program
+  and kept the data folder and vault. Repeating after clicking the checkbox (state 1) removed the
+  program and the data folder. Dialog screenshots were rendered with `PrintWindow` and inspected; no
+  `CipherNest` or uninstaller processes remained afterward.
+- Cancel test: clicking `Cancel` on the "Uninstall CipherNest" dialog aborted the uninstall
+  (uninstaller exit code 1); the install directory, uninstall registry key, data folder, and
+  `vault.sqlite3` were all preserved.
+- Unverified `CIPHERNEST_DATA_DIR` folder (containing only an unrelated "personal.txt", no CipherNest
+  markers): the dialog showed the checkbox disabled and relabelled `... (unavailable for this data
+  folder)` with the explanation that automatic deletion is disabled. After `Continue` and `Yes`, the
+  program was uninstalled and "personal.txt" was preserved. Silent uninstall with `/DELETEALLDATA`
+  against the same kind of folder also uninstalled cleanly and preserved it.
+- Locked-file failure test: with `vault.sqlite3` held open exclusively by the test process,
+  interactive uninstall with the box checked showed an `Uninstall` message box
+  `CipherNest could not delete all data from: <path> ...`; after dismissing it, the uninstall
+  completed while the data folder and locked vault remained until the test released the lock and
+  removed the folder.
+- The dialog was sized to give the wrapped data-folder path up to three lines at 100% scaling; the
+  final screenshot showed no clipped text.
+- The rebuilt installer is unsigned; see the Authenticode note in [PROJECT_STATUS.md](PROJECT_STATUS.md).

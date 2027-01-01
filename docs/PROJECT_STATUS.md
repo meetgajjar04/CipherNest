@@ -269,8 +269,16 @@ project dependencies.
   - Silent uninstall (`unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`) → **exit 0**; install
     directory, uninstall registry key, and Start-menu shortcut removed; isolated user data
     preserved; no leftover `CipherNest` process; temp smoke directory removed.
-- The uninstaller deliberately **leaves vault data** in `%LOCALAPPDATA%\CipherNest` (or the
-  configured `CIPHERNEST_DATA_DIR`).
+- **Uninstaller data removal:** `packaging/windows/installer.iss` shows an interactive warning
+  dialog with an unchecked-by-default "Delete all CipherNest files and database" checkbox, deletes
+  data only on explicit selection (or `/DELETEALLDATA` for silent uninstall), and removes the
+  `CipherNest` HKCU Run autostart value. A local unsigned `CipherNest-1.0.1-Setup.exe` rebuild
+  (37,376,923 bytes, SHA-256
+  `dc311603658dd5594ce4e00a95042050baec8caf085c576b5a68f81dd99b3c88`, `NotSigned`), committed as
+  `downloads/windows/CipherNest-1.0.1-Setup.exe`, passed silent, interactive, cancel,
+  unverified-folder, shared-folder, default-folder, and locked-file smoke tests (see
+  [WINDOWS_BUILD.md](WINDOWS_BUILD.md) §10). The GitHub Release v1.0.1 installer assets predate
+  this change and preserve data on uninstall.
 - `.github/workflows/release.yml` automates the same compile on `windows-latest` (locating `ISCC.exe`
   in Program Files (x86), Program Files, or the per-user Programs directory and installing Inno
   Setup via Chocolatey only if missing). It ran successfully in release run `52333749432`; the
@@ -466,20 +474,23 @@ Post-release verification performed on the downloaded assets (Windows 11 host, 2
 - The CI-built 1.0.1 assets for Linux are copied into the repository for direct download under
   `downloads/linux/` (AppImage, tarball, checksum file, README); SHA-256 hashes were re-checked
   after copying and match the table above. `downloads/windows/` instead holds a fresh local
-  unsigned rebuild from `main` commit `0816dd0` (product code identical to tag `v1.0.1`):
-  `CipherNest-1.0.1-Setup.exe` 37,373,349 bytes, SHA-256
-  `74ebd9b97027c76f649b466c5f92f84c16887f2a4e79eb20723a3baac85e7b8e`;
-  `CipherNest-1.0.1-windows-x64-portable.zip` 53,203,299 bytes, SHA-256
-  `a908a84ddb6a6a6bb0b2c0bd59a894f59f2bf8e1c4548e46941b82571a591f25`; and
-  `downloads/windows/SHA256SUMS-windows-x64.txt` (201 bytes as committed with LF endings;
-  203 bytes in the local CRLF build output), SHA-256 of the committed file
-  `fc3276e0dc48c0d45bc6a3caf8a10b1d69322126e978bdb135a4b2fe24c66b95` (local CRLF copy
-  `ece8f8602664d84bb31aa0d4f084ec693ec6c1473afe9fbd8a432ace843cff26`). That local build was
-  smoke-tested (checksum match, portable extraction + `--version`/GUI, silent install/uninstall,
-  HKCU `DisplayVersion=1.0.1`, uninstall preserves data) and remains `NotSigned`; its hashes
-  differ from the workflow-built 1.0.1 release attachments listed above. The `downloads/` READMEs
-  explain verification and the unsigned/experimental status; GitHub Releases remains the
-  canonical tagged release.
+  unsigned rebuild from `main` after commit `0816dd0` (product code identical to tag `v1.0.1`):
+  `CipherNest-1.0.1-Setup.exe` 37,376,923 bytes, SHA-256
+  `dc311603658dd5594ce4e00a95042050baec8caf085c576b5a68f81dd99b3c88` (rebuilt on 2027-01-01 with
+  the opt-in uninstaller data-removal option described in §4.2; smoke tests in
+  [WINDOWS_BUILD.md](WINDOWS_BUILD.md) §10); `CipherNest-1.0.1-windows-x64-portable.zip` 53,203,299
+  bytes, SHA-256 `a908a84ddb6a6a6bb0b2c0bd59a894f59f2bf8e1c4548e46941b82571a591f25`; and
+  `downloads/windows/SHA256SUMS-windows-x64.txt` (201 bytes as committed with LF endings; 203 bytes
+  in the local CRLF build output), SHA-256 of the committed file
+  `b29dd945163d15f0c4f616c6e9d411e7bba5867d1262322bcb5ad0943451db60` (local CRLF copy
+  `28801d75197de8ba574b49246e011e08eaf593209d029d14588227795c1821a4`). The portable zip is
+  unchanged from the earlier local rebuild and was smoke-tested there (checksum match, extraction +
+  `--version`/GUI, silent uninstall preserving data); the rebuilt installer passed the checksum and
+  uninstall tests listed in [WINDOWS_BUILD.md](WINDOWS_BUILD.md) §10. Both remain `NotSigned`, and
+  their hashes differ from the workflow-built 1.0.1 release attachments listed above. The
+  `downloads/` READMEs explain verification and the unsigned/experimental status; GitHub Releases
+  remains the canonical tagged release (its v1.0.1 installer assets predate the uninstaller
+  data-removal option and preserve data on uninstall).
 
 Artifacts remain **unsigned**; the release is labeled Beta, and `Development Status :: 4 - Beta`
 stays in `pyproject.toml`.

@@ -145,7 +145,9 @@ Full detail: [ENCRYPTION_DESIGN.md](ENCRYPTION_DESIGN.md) and
    timestamps for backups/events, and non-sensitive UI preferences. Titles, usernames, URLs, tags,
    notes, TOTP secrets, and favorites live inside encrypted payloads.
 4. **Local control.** Vault data remains in the OS user data directory (or a user-selected data/backup
-   directory). Uninstallers do not remove vault data.
+   directory). Uninstallers keep vault data by default; the Windows uninstaller offers an explicit,
+   unchecked-by-default option (with a warning) to delete all CipherNest data, and silent uninstall
+   removes data only with `/DELETEALLDATA`.
 
 ## 9. Project Structure
 
